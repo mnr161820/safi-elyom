@@ -1626,7 +1626,7 @@ function prepareAccount(user){
   activateState(loadSlot(userKey(user.uid))||emptyWithSettings(),user.uid);
 }
 
-let mode='in',busy=false,fb=null,auth=null,db=null,currentUser=null,authKnown=false;
+let mode='in',busy=false,fb=null,auth=null,db=null,currentUser=null;
 let docRef=null,unsubscribe=null,syncReady=false,applyingRemote=false,localEditedDuringInit=false;
 let pendingHash='',pendingRemote=null,conflictRemoteHash='',uploadTimer=null,statusKind='local';
 let retryTimer=null,retryDelay=8000,syncGen=0;
@@ -1677,7 +1677,7 @@ function renderAccount(){
   const user=currentUser;
   els.gate.classList.toggle('signed',!!user);
   els.accountChip.classList.toggle('signed',!!user);
-  els.accountChip.textContent=user?t().account:t().signIn;
+  els.accountChip.textContent=user?t().account+(statusKind==='conflict'?' •':''):t().signIn;
   els.accountBtn.textContent=user?t().account:t().openAccount;
   els.accountName.textContent=user?(user.displayName||user.email||t().account):t().guestName;
   els.accountSub.textContent=user?(user.email||t().signedSub):t().guestSub;
@@ -1729,10 +1729,8 @@ function closeGate(){
   els.gate.setAttribute('aria-hidden','true');
   if(wasOpen&&els.gate.contains(document.activeElement))els.accountChip.focus({preventScroll:true});
 }
-function maybeShowFirstRun(){
-  if(meta.guestChoice||currentUser)return;
-  if(!configured||authKnown)openGate();
-}
+/* البوابة ما تفتحش تلقائيًا بعد دخول البرنامج. زر الحساب بس
+   هو اللي يفتحها، فالمسجل يفضل جوه والضيف يكمل من غير مقاطعة. */
 function errorText(err){
   const code=err&&err.code?err.code:'';
   return t().errors[code]||t().loadError;
@@ -1770,7 +1768,7 @@ function renderConflict(){
 function showConflict(remote){
   pendingRemote=remote;
   conflictRemoteHash=remote.exists?hashState(remote.state):'__missing__';
-  syncReady=true;setStatus('conflict');renderConflict();openGate();
+  syncReady=true;setStatus('conflict');renderConflict();renderAccount();
 }
 function applyRemote(remote){
   const state=remote.exists?remote.state:window.SafiApp.emptyState();
@@ -1877,8 +1875,7 @@ async function startSync(user){
 }
 async function initFirebase(){
   if(!configured){
-    authKnown=true;isolateGuest();setStatus('setup');setBusy(false);renderText();
-    setTimeout(maybeShowFirstRun,1500);
+    isolateGuest();setStatus('setup');setBusy(false);renderText();
     return;
   }
   setStatus('connecting');setBusy(true);
@@ -1899,7 +1896,7 @@ async function initFirebase(){
     }catch(e){db=fsMod.getFirestore(app)}
     try{await authMod.getRedirectResult(auth)}catch(err){setMsg(errorText(err),'bad')}
     authMod.onAuthStateChanged(auth,user=>{
-      authKnown=true;currentUser=user||null;setBusy(false);renderAccount();
+      currentUser=user||null;setBusy(false);renderAccount();
       if(user){
         meta.guestChoice=false;saveMeta();
         prepareAccount(user);
@@ -1907,13 +1904,10 @@ async function initFirebase(){
         startSync(user);
       }else{
         stopSync();isolateGuest();setStatus('local');renderAccount();
-        setTimeout(maybeShowFirstRun,250);
       }
     });
-    setTimeout(maybeShowFirstRun,1500);
   }catch(err){
-    authKnown=true;isolateGuest();setBusy(false);setStatus('error');setMsg(t().loadError,'bad');
-    setTimeout(maybeShowFirstRun,1500);
+    isolateGuest();setBusy(false);setStatus('error');setMsg(t().loadError,'bad');
   }
 }
 
@@ -2030,7 +2024,7 @@ initFirebase();
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.4.5';
+const APP_VERSION='1.4.6';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};
