@@ -1,0 +1,26 @@
+{
+  "name": "حاسبة صافي اليوم",
+  "short_name": "صافي اليوم",
+  "description": "حاسبة صافي اليوم: تقويم ودخل ومصاريف وديون وهدف.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./shift-net-calculator.html",
+  "scope": "./",
+  "id": "./shift-net-calculator.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f7f9",
+  "theme_color": "#175cd3",
+  "categories": [
+    "finance",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
