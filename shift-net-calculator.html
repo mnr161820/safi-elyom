@@ -14,7 +14,7 @@
   h.dataset.theme=dark?'dark':'light';
   h.dataset.accent=st.accent||'green';
   if(st.lang==='en'){h.lang='en';h.dir='ltr'}
-  var bg=dark?'#0a100d':'#edf2ee';
+  var bg=dark?'#0a100d':'#eef2ec';
   h.style.background=bg;
   document.getElementById('themeColor').content=bg;
 }catch(e){}})();
@@ -26,242 +26,225 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:light;
-  --bg:#edf2ee; --card:#fbfdfb; --ink:#10231a; --muted:#5f7267; --faint:#8aa096;
-  --line:#dde7df; --accent:#0b7a55; --accent-soft:#e2f2e8;
+  --bg:#eef2ec; --card:#fcfdfa; --card2:#f4f7f1; --ink:#12241a; --muted:#5d7063; --faint:#93a499;
+  --line:#e0e8de; --accent:#0b7a55; --accent-soft:#e4f1e7;
   --amber:#b7791f; --amber-soft:#faf0da; --good:#0b7a55; --bad:#b42318;
-  --input:#f4f8f4; --ph:#b3c4b8; --nav:rgba(251,253,251,.94);
-  --btn-bg:#0c3b2a; --btn-ink:#f5f8f2; --shadow:rgba(12,59,42,.20); --gold:#c9973f;
+  --input:#f4f7f1; --ph:#b7c6ba; --nav:rgba(252,253,250,.92);
+  --btn-bg:#0c3b2a; --btn-ink:#f5f8f2; --shadow:rgba(12,59,42,.18); --gold:#c9973f;
   --ease:cubic-bezier(.22,.9,.28,1);
 }
-html[data-accent="green"]{--accent:#0b7a55;--accent-soft:#e2f2e8}
-html[data-accent="violet"]{--accent:#6941c6;--accent-soft:#f4f3ff}
-html[data-accent="amber"]{--accent:#b54708;--accent-soft:#fffaeb}
+html[data-accent="blue"]{--accent:#175cd3;--accent-soft:#eaf1fe}
+html[data-accent="green"]{--accent:#0b7a55;--accent-soft:#e4f1e7}
+html[data-accent="violet"]{--accent:#6941c6;--accent-soft:#f1ecfd}
+html[data-accent="amber"]{--accent:#b54708;--accent-soft:#fdf0e2}
 html[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#0a100d; --card:#141d18; --ink:#f3f6f1; --muted:#a9b8ad; --faint:#7e9184;
-  --line:#24332a; --accent:#2fbf8f; --accent-soft:#123528;
-  --amber:#e8b34b; --amber-soft:#2e2410; --good:#2fbf8f; --bad:#f97066;
-  --input:#0e1611; --ph:#4c5f53; --nav:rgba(20,29,24,.94);
+  --bg:#0a100d; --card:#131c16; --card2:#0f1712; --ink:#f2f5ef; --muted:#a7b7ab; --faint:#75887a;
+  --line:#223128; --accent:#2fbf8f; --accent-soft:#122e21;
+  --amber:#e8b34b; --amber-soft:#2c2310; --good:#2fbf8f; --bad:#f97066;
+  --input:#0d1510; --ph:#48594d; --nav:rgba(19,28,22,.92);
   --btn-bg:#e8b34b; --btn-ink:#1a2416; --shadow:rgba(0,0,0,.55); --gold:#e8b34b;
 }
-html[data-theme="dark"][data-accent="green"]{--accent:#2fbf8f;--accent-soft:#123528}
-html[data-theme="dark"][data-accent="violet"]{--accent:#b79cff;--accent-soft:#241b3d}
-html[data-theme="dark"][data-accent="amber"]{--accent:#e8b34b;--accent-soft:#2e2410}
+html[data-theme="dark"][data-accent="blue"]{--accent:#6ea8ff;--accent-soft:#16263f}
+html[data-theme="dark"][data-accent="green"]{--accent:#2fbf8f;--accent-soft:#122e21}
+html[data-theme="dark"][data-accent="violet"]{--accent:#b79cff;--accent-soft:#251c3e}
+html[data-theme="dark"][data-accent="amber"]{--accent:#e8b34b;--accent-soft:#2c2310}
 html[dir="ltr"] .bar i{transform-origin:left}
 html[dir="ltr"] .toggle.on i{transform:translateX(20px)}
-html.no-motion *,html[dir="ltr"] .bar i{transform-origin:left}
-html[dir="ltr"] .toggle.on i{transform:translateX(20px)}
-html.no-motion *::before,html[dir="ltr"] .bar i{transform-origin:left}
-html[dir="ltr"] .toggle.on i{transform:translateX(20px)}
-html.no-motion *::after{animation:none!important;transition:none!important}
-body,.hero,.card,nav,.field input,.debt input,.arrow{transition:background .25s,border-color .25s,color .25s}
+html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation:none!important;transition:none!important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);min-height:100%}
-body{margin:0;min-height:100dvh;min-height:100svh;background:var(--bg);color:var(--ink);
-  overscroll-behavior-y:none;
-  font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",sans-serif;
-  -webkit-font-smoothing:antialiased}
+body{margin:0;min-height:100dvh;min-height:100svh;color:var(--ink);overscroll-behavior-y:none;
+  background:
+    radial-gradient(90% 42% at 110% -6%,var(--accent-soft),transparent 60%),
+    radial-gradient(70% 34% at -20% 34%,var(--amber-soft),transparent 62%),
+    var(--bg);
+  font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
-.wrap{max-width:440px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(128px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
-.num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-
-@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
-@keyframes navRise{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+.wrap{max-width:432px;margin:0 auto;padding:calc(26px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) calc(140px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left))}
+.num{font-family:"Manrope","IBM Plex Sans Arabic",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.88)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes navRise{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* Hero */
-.hero{background:var(--card);border:1px solid var(--line);border-radius:24px;
-  padding:20px 22px 18px;animation:rise .4s var(--ease) both}
-.hero .lbl{font-size:13px;font-weight:500;color:var(--muted)}
-.hero .total{font-size:40px;font-weight:700;line-height:1.25;margin-top:2px}
-.hero .total small{font-size:16px;font-weight:500;color:var(--faint);letter-spacing:0}
-.hero-stats{display:flex;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-.hstat{flex:1}
-.hstat+.hstat{border-inline-start:1px solid var(--line);padding-inline-start:20px}
-.hstat .v{font-size:20px;font-weight:700;line-height:1.3}
-.hstat .v small{font-size:12px;font-weight:500;color:var(--faint)}
-.hstat .k{font-size:12px;color:var(--muted);margin-top:2px}
+/* ── Top bar ─────────────────────────────── */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 24px;animation:rise .45s var(--ease) both}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#f5f8f2;
+  background:linear-gradient(150deg,#17694a,#082a1e);box-shadow:0 12px 24px -12px var(--shadow)}
+.mark svg{width:21px;height:21px}
+.brand .t{font-size:16px;font-weight:700;line-height:1.2}
+.brand .s{font-size:11.5px;color:var(--faint);margin-top:1px}
+.ver-chip{font-family:"Manrope",sans-serif;font-size:11px;font-weight:700;color:var(--muted);
+  border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px}
 
-/* Pages */
-.pages{margin-top:16px}
+/* ── Hero ────────────────────────────────── */
+.hero{position:relative;overflow:hidden;border-radius:38px;color:#f5f8f2;
+  padding:34px 30px 28px;animation:rise .5s .05s var(--ease) both;
+  box-shadow:0 34px 60px -30px rgba(8,42,30,.65);
+  background:
+    radial-gradient(120% 150% at 88% -24%,rgba(232,179,75,.34),transparent 54%),
+    radial-gradient(90% 130% at -14% 116%,rgba(47,191,143,.34),transparent 56%),
+    linear-gradient(155deg,#175c3d 0%,#0c3b2a 52%,#07251a 100%)}
+.hero::before,.hero::after{content:"";position:absolute;border:1px solid rgba(245,248,242,.13);border-radius:50%;pointer-events:none}
+.hero::before{width:270px;height:270px;inset-inline-end:-110px;top:-150px}
+.hero::after{width:180px;height:180px;inset-inline-end:-66px;top:-106px;border-color:rgba(232,179,75,.22)}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:600;letter-spacing:.04em;color:rgba(245,248,242,.74)}
+.eyebrow::before{content:"";width:26px;height:2px;border-radius:2px;background:var(--gold)}
+.hero .total{font-size:64px;white-space:nowrap;font-weight:800;line-height:1.08;margin-top:14px}
+.hero .total small{font-size:17px;font-weight:600;color:#e8b34b;letter-spacing:0}
+.hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:30px;position:relative;z-index:1}
+.hstat{background:rgba(245,248,242,.09);border:1px solid rgba(245,248,242,.14);
+  border-radius:24px;padding:18px 20px 16px;backdrop-filter:blur(6px)}
+.hstat .v{font-size:25px;white-space:nowrap;font-weight:800;line-height:1.15}
+.hstat .v small{font-size:12px;font-weight:600;color:rgba(245,248,242,.55)}
+.hstat .k{font-size:12px;color:rgba(245,248,242,.7);margin-top:5px}
+
+/* ── Pages ───────────────────────────────── */
+.pages{margin-top:38px}
 .page{display:none}
-.page.active{display:block;animation:pageIn .28s var(--ease) both}
-.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px}
-.card h2{margin:0 0 20px;font-size:17px;font-weight:600}
+.page.active{display:block;animation:pageIn .34s var(--ease) both}
+.page-head{display:flex;align-items:baseline;gap:14px;margin:0 6px 20px}
+.page-head .idx{font-family:"Manrope",sans-serif;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--gold)}
+.page-head h2{margin:0;font-size:27px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.page-head .rule{flex:1;height:1px;background:var(--line);align-self:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:34px;padding:30px 26px;
+  box-shadow:0 26px 48px -34px var(--shadow)}
 
 /* Calendar */
-.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
-.cal-head .month{font-size:17px;font-weight:600}
-.arrow{width:40px;height:40px;border:1px solid var(--line);background:var(--card);border-radius:50%;
-  font-size:18px;color:var(--muted);cursor:pointer;display:grid;place-items:center;
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+.cal-head .month{font-size:21px;font-weight:700}
+.arrow{width:44px;height:44px;border:1px solid var(--line);background:var(--card2);border-radius:50%;
+  font-size:19px;color:var(--muted);cursor:pointer;display:grid;place-items:center;
   transition:transform .15s var(--ease),background .15s}
-.arrow:active{transform:scale(.92);background:var(--bg)}
-.week,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.week span{text-align:center;font-size:12px;color:var(--faint);padding-bottom:8px}
-.day{aspect-ratio:1;border:0;background:transparent;border-radius:50%;font-size:15px;
-  font-weight:500;cursor:pointer;position:relative;display:grid;place-items:center;
+.arrow:active{transform:scale(.9)}
+.week,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.week span{text-align:center;font-size:11.5px;font-weight:600;color:var(--faint);padding-bottom:12px}
+.day{aspect-ratio:.94;border:0;background:transparent;border-radius:17px;font-size:15.5px;font-weight:600;
+  color:var(--ink);cursor:pointer;position:relative;display:grid;place-items:center;
   transition:background .18s,color .18s,transform .15s var(--ease)}
-.day:active{transform:scale(.9)}
-.day.work{background:var(--accent);color:#fff;font-weight:600}
-.day.off{background:var(--amber-soft);color:var(--amber);font-weight:600}
-.day.today{box-shadow:inset 0 0 0 1.5px var(--ink)}
-.day .dot{position:absolute;bottom:5px;width:4px;height:4px;border-radius:50%;background:var(--good)}
+.day:active{transform:scale(.88)}
+.day.work{background:linear-gradient(155deg,var(--accent),#0c3b2a);color:#fff;box-shadow:0 12px 22px -12px var(--shadow)}
+html[data-theme="dark"] .day.work{background:linear-gradient(155deg,#2fbf8f,#14532d)}
+.day.off{background:var(--amber-soft);color:var(--amber)}
+.day.today{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.day .dot{position:absolute;bottom:6px;width:4.5px;height:4.5px;border-radius:50%;background:var(--good)}
 .day.work .dot{background:#fff}
-.day.pop{animation:pop .25s var(--ease)}
-.legend{display:flex;gap:20px;justify-content:center;margin-top:18px;font-size:12px;color:var(--muted)}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;vertical-align:-1px}
-.legend .w{background:var(--accent)} .legend .o{background:#fdb022}
+.day.pop{animation:pop .26s var(--ease)}
+.legend{display:flex;gap:26px;justify-content:center;margin-top:26px;padding-top:22px;
+  border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:4px;margin-inline-end:7px}
+.legend .w{background:var(--accent)} .legend .o{background:var(--gold)}
 
-/* Fields */
-.field{margin-bottom:16px}
-.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
-.field input{width:100%;border:1px solid var(--line);background:var(--input);border-radius:14px;
-  padding:14px 16px;font-size:20px;font-weight:600;outline:none;transition:border-color .15s,background .15s}
-.field input:focus{border-color:var(--accent);background:var(--card)}
-.field input::placeholder{color:var(--ph);font-weight:500}
-.row{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;border-top:1px solid var(--line)}
+/* Fields & rows */
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:9px}
+.field input{width:100%;border:1px solid var(--line);background:var(--input);border-radius:20px;
+  padding:17px 18px;font-family:"Manrope",sans-serif;font-size:21px;font-weight:700;outline:none;
+  transition:border-color .15s,background .15s,box-shadow .15s}
+.field input:focus{border-color:var(--accent);background:var(--card);box-shadow:0 0 0 4px var(--accent-soft)}
+.field input::placeholder{color:var(--ph);font-weight:600}
+.field.hero-input input{font-size:36px;font-weight:800;padding:24px 22px;border-radius:26px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
+.row{display:flex;justify-content:space-between;align-items:baseline;padding:17px 2px;border-top:1px solid var(--line)}
 .row .k{font-size:14px;color:var(--muted)}
-.row .v{font-size:18px;font-weight:600}
-.row .v small{font-size:12px;color:var(--faint);font-weight:500}
-.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 18px}
-.bar i{display:block;height:100%;width:100%;background:var(--accent);border-radius:99px;
-  transform-origin:right;transform:scaleX(0);transition:transform .45s var(--ease)}
-.big{font-size:48px;font-weight:700;line-height:1.25;text-align:center}
-.big small{font-size:15px;font-weight:500;color:var(--faint)}
-.center-lbl{text-align:center;font-size:13px;color:var(--muted);margin-bottom:4px}
-.diff{text-align:center;font-size:15px;font-weight:600;margin-top:6px}
-.diff.good{color:var(--good)} .diff.bad{color:var(--bad)}
-.btn{width:100%;border:0;background:var(--btn-bg);color:var(--btn-ink);border-radius:14px;padding:15px;
-  font-size:16px;font-weight:600;cursor:pointer;margin-top:20px;transition:transform .15s var(--ease),opacity .15s}
-.btn:active{transform:scale(.98);opacity:.9}
-.btn.ghost{background:var(--accent-soft);color:var(--accent)}
+.row .v{font-size:20px;font-weight:800}
+.row .v small{font-size:12px;color:var(--faint);font-weight:600}
+.bar{height:10px;background:var(--card2);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:22px 0 8px}
+.bar i{display:block;height:100%;width:100%;border-radius:99px;transform-origin:right;transform:scaleX(0);
+  background:linear-gradient(90deg,var(--gold),var(--accent));transition:transform .5s var(--ease)}
+.btn{width:100%;border:0;background:var(--btn-bg);color:var(--btn-ink);border-radius:99px;padding:18px;
+  font-size:16px;font-weight:700;cursor:pointer;margin-top:24px;box-shadow:0 18px 32px -18px var(--shadow);
+  transition:transform .15s var(--ease),opacity .15s}
+.btn:active{transform:scale(.975);opacity:.92}
+.btn.ghost{background:var(--accent-soft);color:var(--accent);box-shadow:none}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid var(--line);box-shadow:none}
+.btn.danger.armed{background:var(--bad);color:#fff;border-color:var(--bad)}
+
+/* Goal tiles */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.tile{background:var(--card2);border:1px solid var(--line);border-radius:24px;padding:20px}
+.tile .k{font-size:12.5px;color:var(--muted)}
+.tile .v{font-size:23px;white-space:nowrap;font-weight:800;margin-top:7px;line-height:1.15}
+.tile .v small{font-size:12px;color:var(--faint);font-weight:600}
+.tile.wide{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(155deg,#175c3d,#082a1e);border:0;color:#f5f8f2}
+.tile.wide .k{color:rgba(245,248,242,.72);font-size:13.5px}
+.tile.wide .v{margin-top:0;font-size:30px}
+.tile.wide .v small{color:#e8b34b}
+
+/* Summary */
+.sum-hero{text-align:center;padding:14px 0 8px}
+.center-lbl{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.03em}
+.big{font-size:72px;font-weight:800;line-height:1.1;margin-top:8px}
+.big small{font-size:16px;font-weight:600;color:var(--gold)}
+.diff{display:inline-block;font-size:14px;font-weight:700;margin-top:14px;padding:8px 18px;border-radius:99px;background:var(--card2)}
+.diff:empty{display:none}
+.diff.good{color:var(--good);background:var(--accent-soft)}
+.diff.bad{color:var(--bad)}
+.sum-rows{margin-top:28px}
 
 /* Debts */
 .debt{display:flex;gap:10px;margin-bottom:12px;align-items:center;animation:pageIn .25s var(--ease) both}
-.debt input{border:1px solid var(--line);background:var(--input);border-radius:14px;padding:13px 14px;outline:none;min-width:0}
+.debt input{border:1px solid var(--line);background:var(--input);border-radius:18px;padding:15px 16px;outline:none;min-width:0}
 .debt input:focus{border-color:var(--accent);background:var(--card)}
 .debt .name{flex:1.2;font-size:15px}
-.debt .amt{flex:1;font-size:17px;font-weight:600}
-.debt .del{flex:none;width:40px;height:40px;border:0;background:transparent;color:var(--faint);
-  font-size:18px;cursor:pointer;border-radius:50%}
+.debt .amt{flex:1;font-family:"Manrope",sans-serif;font-size:18px;font-weight:700}
+.debt .del{flex:none;width:42px;height:42px;border:0;background:transparent;color:var(--faint);
+  font-size:19px;cursor:pointer;border-radius:50%}
 .debt .del:active{background:var(--accent-soft);color:var(--bad)}
-.empty{text-align:center;color:var(--faint);font-size:14px;padding:18px 0 6px}
-
-
-/* i18n */
-const I18N={
-ar:{hDebtLbl:'إجمالي الديون',egp:'جنيه',netDay:'صافي / يوم',grossDay:'إجمالي / يوم',work:'شغل',off:'إجازة',
-income:'الدخل',dayGross:'إجمالي اليوم',goal:'الهدف',exp:'المصاريف',fuel:'بنزين',food:'أكل',km:'كيلومترات',
-other:'مصاريف تانية',oil:'احتياطي الزيت',total:'الإجمالي',debts:'الديون',addDebt:'+ دين',paid:'اتسدد',
-left:'الباقي',workDays:'أيام الشغل',day:'يوم',sum:'ملخص',dayNet:'صافي اليوم',netGoal:'هدف الصافي',
-saveDay:'حفظ اليوم',settings:'الإعدادات',theme:'المظهر',light:'فاتح',dark:'غامق',color:'اللون',
-motion:'الموشن',lang:'اللغة',reset:'تصفير البيانات',version:'النسخة',checkUpdate:'فحص التحديث',title:'حاسبة صافي اليوم'},
-en:{hDebtLbl:'Total debt',egp:'EGP',netDay:'Net / day',grossDay:'Gross / day',work:'Work',off:'Off',
-income:'Income',dayGross:'Day gross',goal:'Goal',exp:'Expenses',fuel:'Fuel',food:'Food',km:'Kilometers',
-other:'Other expenses',oil:'Oil reserve',total:'Total',debts:'Debts',addDebt:'+ Debt',paid:'Paid',
-left:'Remaining',workDays:'Work days',day:'days',sum:'Summary',dayNet:'Day net',netGoal:'Net goal',
-saveDay:'Save day',settings:'Settings',theme:'Theme',light:'Light',dark:'Dark',color:'Color',
-motion:'Motion',lang:'Language',reset:'Reset data',version:'Version',checkUpdate:'Check for updates',title:'Daily Net Calculator'}};
-function applyLang(){
-  const l=lang(), h=document.documentElement;
-  h.lang=l; h.dir=l==='en'?'ltr':'rtl';
-  document.title=I18N[l].title;
-  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=I18N[l][el.dataset.i18n]});
-  document.querySelectorAll('#segLang button').forEach(b=>b.classList.toggle('on',b.dataset.v===l));
-  $('prevM').textContent=l==='en'?'‹':'›';
-  $('nextM').textContent=l==='en'?'›':'‹';
-  renderNav(); renderCal(); renderDebts(); calc();
-}
-$('segLang').addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b)return;
-  S.settings.lang=b.dataset.v; save(); applyLang();
-});
+.empty{text-align:center;color:var(--faint);font-size:14px;padding:26px 0 10px}
 
 /* Settings */
-.set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 0;border-top:1px solid var(--line)}
-.set-row:first-of-type{border-top:0;padding-top:2px}
-.set-row .k{font-size:15px;font-weight:500}
-.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
-.seg button{border:0;background:transparent;border-radius:9px;padding:7px 16px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
-.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 4px var(--shadow)}
-.swatches{display:flex;gap:10px}
-.swatch{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;transition:transform .15s var(--ease)}
-.swatch:active{transform:scale(.88)}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:21px 2px;border-top:1px solid var(--line)}
+.set-row:first-of-type{border-top:0;padding-top:4px}
+.set-row .k{font-size:15px;font-weight:600}
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:4px;gap:3px}
+.seg button{border:0;background:transparent;border-radius:99px;padding:9px 20px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 3px 10px -3px var(--shadow)}
+.swatches{display:flex;gap:11px}
+.swatch{width:34px;height:34px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;transition:transform .15s var(--ease)}
+.swatch:active{transform:scale(.86)}
 .swatch.on{border-color:var(--card);box-shadow:0 0 0 2px var(--ink)}
-.toggle{width:50px;height:30px;border:0;border-radius:99px;background:var(--line);cursor:pointer;position:relative;transition:background .2s;flex:none}
-.toggle i{position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .22s var(--ease)}
+.toggle{width:54px;height:32px;border:0;border-radius:99px;background:var(--line);cursor:pointer;position:relative;transition:background .2s;flex:none}
+.toggle i{position:absolute;top:3px;inset-inline-start:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .22s var(--ease)}
 .toggle.on{background:var(--accent)}
-.toggle.on i{transform:translateX(-20px)}
-.btn.danger{background:transparent;color:var(--bad);border:1px solid var(--line)}
-.btn.danger.armed{background:var(--bad);color:#fff;border-color:var(--bad)}
-.upd-msg{text-align:center;font-size:13px;color:var(--muted);min-height:18px;margin-top:10px}
+.toggle.on i{transform:translateX(-22px)}
+.upd-msg{text-align:center;font-size:13px;color:var(--muted);min-height:18px;margin-top:12px}
 
-/* Bottom nav */
-nav{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
-  width:min(440px,calc(100% - 32px));background:var(--nav);
-  border:1px solid var(--line);border-radius:22px;padding:8px;display:flex;gap:2px;
-  box-shadow:0 16px 36px -16px var(--shadow);animation:navRise .45s var(--ease) both}
-nav button{flex:1;min-width:0;border:0;background:transparent;border-radius:15px;padding:9px 0 7px;cursor:pointer;
-  color:var(--faint);font-size:10px;white-space:nowrap;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:3px;
-  transition:background .2s,color .2s}
-nav button svg{width:21px;height:21px}
-nav button.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
-
-/* Reference-style polish: big soft cards, deep green hero, gold touch, floating pill nav */
-.hero,.card{border:1px solid var(--line);border-radius:30px;box-shadow:0 18px 38px -22px var(--shadow)}
-.hero{border:0;color:#f5f8f2;padding:28px 26px 24px;
-  background:
-    radial-gradient(120% 140% at 85% -20%,rgba(232,179,75,.35),transparent 55%),
-    radial-gradient(90% 120% at -10% 110%,rgba(47,191,143,.35),transparent 55%),
-    linear-gradient(150deg,#14532d 0%,#0c3b2a 55%,#082a1e 100%)}
-.hero .lbl{color:rgba(245,248,242,.72);font-size:13px;letter-spacing:.02em}
-.hero .total{font-size:48px;letter-spacing:-.02em;line-height:1.15}
-.hero .total small{color:#e8b34b}
-.hero-stats{border-top:1px solid rgba(245,248,242,.16);margin-top:18px;padding-top:16px}
-.hstat+.hstat{border-inline-start:1px solid rgba(245,248,242,.16)}
-.hstat .v{font-size:22px}
-.hstat .v small{color:rgba(245,248,242,.55)}
-.hstat .k{color:rgba(245,248,242,.68)}
-.pages{margin-top:18px}
-.card{padding:26px 24px}
-.card h2{font-size:18px;margin-bottom:22px}
-.cal-head .month{font-size:18px}
-.arrow{border:0;background:var(--bg);width:42px;height:42px}
-.week,.grid{gap:7px}
-.day{border-radius:15px;font-size:15px}
-.day.work{background:linear-gradient(150deg,var(--accent),#0c3b2a);color:#fff;box-shadow:0 8px 18px -8px var(--shadow)}
-html[data-theme="dark"] .day.work{background:linear-gradient(150deg,#2fbf8f,#14532d)}
-.day.off{background:var(--amber-soft);color:var(--amber)}
-.day.today{box-shadow:inset 0 0 0 1.5px var(--gold)}
-.legend .o{background:var(--gold)}
-.field{margin-bottom:18px}
-.field input,.debt input{border-radius:18px;padding:16px}
-.btn{border-radius:99px;padding:17px;font-size:16px}
-.btn.ghost{background:var(--accent-soft);color:var(--accent)}
-.bar{height:9px}
-.big{font-size:54px}
-.seg{border:0;border-radius:99px;padding:4px;background:var(--bg)}
-.seg button{border-radius:99px;padding:9px 20px}
-.seg button.on{background:var(--card);box-shadow:0 2px 8px -2px var(--shadow)}
-.set-row{padding:19px 0}
-.swatch{width:34px;height:34px}
-nav{bottom:calc(18px + env(safe-area-inset-bottom));width:min(440px,calc(100% - 28px));
-  border-radius:30px;padding:8px;box-shadow:0 24px 44px -18px var(--shadow)}
-nav button{border-radius:22px;padding:11px 0 9px;font-size:10.5px}
-nav button.active{background:var(--accent-soft);color:var(--accent)}
+/* Bottom nav — floating pill, active tab expands */
+nav{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  width:min(432px,calc(100% - 32px));background:var(--nav);backdrop-filter:blur(14px);
+  border:1px solid var(--line);border-radius:99px;padding:7px;display:flex;gap:3px;z-index:10;
+  box-shadow:0 30px 50px -22px var(--shadow);animation:navRise .5s var(--ease) both}
+nav button{flex:1;min-width:0;border:0;background:transparent;border-radius:99px;padding:12px 0;cursor:pointer;
+  color:var(--faint);font-size:0;font-weight:700;white-space:nowrap;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  transition:flex .35s var(--ease),background .25s,color .25s,font-size .2s}
+nav button svg{width:22px;height:22px;flex:none}
+nav button.active{flex:2.1;font-size:12.5px;color:#f5f8f2;
+  background:linear-gradient(155deg,#17694a,#082a1e);box-shadow:0 14px 26px -14px rgba(8,42,30,.7)}
+html[data-theme="dark"] nav button.active{background:linear-gradient(155deg,#1d7a55,#0c3b2a)}
 </style>
 </head>
 <body>
 <div class="wrap">
 
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-8M21 19H3"/></svg></span>
+      <span><span class="t" data-i18n="title">حاسبة صافي اليوم</span><div class="s" data-i18n="brandSub">ديونك · أيامك · صافيك</div></span>
+    </div>
+    <span class="ver-chip num" id="verChip">v1.0.5</span>
+  </header>
+
   <section class="hero">
-    <div class="lbl" data-i18n="hDebtLbl">إجمالي الديون</div>
+    <div class="eyebrow" data-i18n="hDebtLbl">إجمالي الديون</div>
     <div class="total num"><span id="hDebt">0</span> <small data-i18n="egp">جنيه</small></div>
     <div class="hero-stats">
       <div class="hstat"><div class="v num"><span id="hNet">0</span> <small data-i18n="egp">جنيه</small></div><div class="k" data-i18n="netDay">صافي / يوم</div></div>
@@ -272,6 +255,7 @@ nav button.active{background:var(--accent-soft);color:var(--accent)}
   <div class="pages" id="pages">
 
     <section class="page active" data-page="cal">
+      <div class="page-head"><span class="idx">01</span><h2 data-i18n="cal">التقويم</h2><span class="rule"></span></div>
       <div class="card">
         <div class="cal-head">
           <button class="arrow" id="prevM" aria-label="الشهر اللي فات">›</button>
@@ -285,9 +269,9 @@ nav button.active{background:var(--accent-soft);color:var(--accent)}
     </section>
 
     <section class="page" data-page="income">
+      <div class="page-head"><span class="idx">02</span><h2 data-i18n="income">الدخل</h2><span class="rule"></span></div>
       <div class="card">
-        <h2 data-i18n="income">الدخل</h2>
-        <div class="field"><label data-i18n="dayGross">إجمالي اليوم</label>
+        <div class="field hero-input"><label data-i18n="dayGross">إجمالي اليوم</label>
           <input id="income" type="number" inputmode="decimal" placeholder="0"></div>
         <div class="bar"><i id="incomeBar"></i></div>
         <div class="row"><span class="k" data-i18n="goal">الهدف</span><span class="v num"><span id="incomeGoal">0</span> <small data-i18n="egp">جنيه</small></span></div>
@@ -295,55 +279,65 @@ nav button.active{background:var(--accent-soft);color:var(--accent)}
     </section>
 
     <section class="page" data-page="exp">
+      <div class="page-head"><span class="idx">03</span><h2 data-i18n="exp">المصاريف</h2><span class="rule"></span></div>
       <div class="card">
-        <h2 data-i18n="exp">المصاريف</h2>
-        <div class="field"><label data-i18n="fuel">بنزين</label><input id="fuel" type="number" inputmode="decimal" placeholder="0"></div>
-        <div class="field"><label data-i18n="food">أكل</label><input id="food" type="number" inputmode="decimal" placeholder="0"></div>
-        <div class="field"><label data-i18n="km">كيلومترات</label><input id="km" type="number" inputmode="decimal" placeholder="0"></div>
-        <div class="field"><label data-i18n="other">مصاريف تانية</label><input id="other" type="number" inputmode="decimal" placeholder="0"></div>
-        <div class="row"><span class="k" data-i18n="oil">احتياطي الزيت</span><span class="v num"><span id="oil">0</span> <small data-i18n="egp">جنيه</small></span></div>
-        <div class="row"><span class="k" data-i18n="total">الإجمالي</span><span class="v num"><span id="expTotal">0</span> <small data-i18n="egp">جنيه</small></span></div>
+        <div class="grid2">
+          <div class="field"><label data-i18n="fuel">بنزين</label><input id="fuel" type="number" inputmode="decimal" placeholder="0"></div>
+          <div class="field"><label data-i18n="food">أكل</label><input id="food" type="number" inputmode="decimal" placeholder="0"></div>
+          <div class="field"><label data-i18n="km">كيلومترات</label><input id="km" type="number" inputmode="decimal" placeholder="0"></div>
+          <div class="field"><label data-i18n="other">مصاريف تانية</label><input id="other" type="number" inputmode="decimal" placeholder="0"></div>
+        </div>
+        <div style="margin-top:26px">
+          <div class="row"><span class="k" data-i18n="oil">احتياطي الزيت</span><span class="v num"><span id="oil">0</span> <small data-i18n="egp">جنيه</small></span></div>
+          <div class="row"><span class="k" data-i18n="total">الإجمالي</span><span class="v num"><span id="expTotal">0</span> <small data-i18n="egp">جنيه</small></span></div>
+        </div>
       </div>
     </section>
 
     <section class="page" data-page="debts">
+      <div class="page-head"><span class="idx">04</span><h2 data-i18n="debts">الديون</h2><span class="rule"></span></div>
       <div class="card">
-        <h2 data-i18n="debts">الديون</h2>
         <div id="debtList"></div>
         <button class="btn ghost" id="addDebt" data-i18n="addDebt">+ دين</button>
-        <div class="row" style="margin-top:20px"><span class="k" data-i18n="total">الإجمالي</span>
+        <div class="row" style="margin-top:24px"><span class="k" data-i18n="total">الإجمالي</span>
           <span class="v num"><span id="debtTotal">0</span> <small data-i18n="egp">جنيه</small></span></div>
       </div>
     </section>
 
     <section class="page" data-page="goal">
+      <div class="page-head"><span class="idx">05</span><h2 data-i18n="goal">الهدف</h2><span class="rule"></span></div>
       <div class="card">
-        <h2 data-i18n="goal">الهدف</h2>
-        <div class="bar"><i id="goalBar"></i></div>
-        <div class="row"><span class="k" data-i18n="debts">الديون</span><span class="v num"><span id="gDebt">0</span> <small data-i18n="egp">جنيه</small></span></div>
-        <div class="row"><span class="k" data-i18n="paid">اتسدد</span><span class="v num"><span id="gSaved">0</span> <small data-i18n="egp">جنيه</small></span></div>
-        <div class="row"><span class="k" data-i18n="left">الباقي</span><span class="v num"><span id="gLeft">0</span> <small data-i18n="egp">جنيه</small></span></div>
-        <div class="row"><span class="k" data-i18n="workDays">أيام الشغل</span><span class="v num"><span id="gDays">0</span> <small data-i18n="day">يوم</small></span></div>
-        <div class="row"><span class="k" data-i18n="netDay">صافي / يوم</span><span class="v num"><span id="gNet">0</span> <small data-i18n="egp">جنيه</small></span></div>
+        <div class="bar" style="margin-top:2px"><i id="goalBar"></i></div>
+        <div class="tiles">
+          <div class="tile"><div class="k" data-i18n="debts">الديون</div><div class="v num"><span id="gDebt">0</span> <small data-i18n="egp">جنيه</small></div></div>
+          <div class="tile"><div class="k" data-i18n="paid">اتسدد</div><div class="v num"><span id="gSaved">0</span> <small data-i18n="egp">جنيه</small></div></div>
+          <div class="tile"><div class="k" data-i18n="left">الباقي</div><div class="v num"><span id="gLeft">0</span> <small data-i18n="egp">جنيه</small></div></div>
+          <div class="tile"><div class="k" data-i18n="workDays">أيام الشغل</div><div class="v num"><span id="gDays">0</span> <small data-i18n="day">يوم</small></div></div>
+          <div class="tile wide"><span class="k" data-i18n="netDay">صافي / يوم</span><span class="v num"><span id="gNet">0</span> <small data-i18n="egp">جنيه</small></span></div>
+        </div>
       </div>
     </section>
 
     <section class="page" data-page="sum">
+      <div class="page-head"><span class="idx">06</span><h2 data-i18n="sum">ملخص</h2><span class="rule"></span></div>
       <div class="card">
-        <h2 data-i18n="sum">ملخص</h2>
-        <div class="center-lbl" data-i18n="dayNet">صافي اليوم</div>
-        <div class="big num"><span id="sNet">0</span> <small data-i18n="egp">جنيه</small></div>
-        <div class="diff num" id="sDiff"></div>
-        <div class="row" style="margin-top:22px"><span class="k" data-i18n="income">الدخل</span><span class="v num"><span id="sIncome">0</span> <small data-i18n="egp">جنيه</small></span></div>
-        <div class="row"><span class="k" data-i18n="exp">المصاريف</span><span class="v num"><span id="sExp">0</span> <small data-i18n="egp">جنيه</small></span></div>
-        <div class="row"><span class="k" data-i18n="netGoal">هدف الصافي</span><span class="v num"><span id="sGoal">0</span> <small data-i18n="egp">جنيه</small></span></div>
+        <div class="sum-hero">
+          <div class="center-lbl" data-i18n="dayNet">صافي اليوم</div>
+          <div class="big num"><span id="sNet">0</span> <small data-i18n="egp">جنيه</small></div>
+          <div><span class="diff num" id="sDiff"></span></div>
+        </div>
+        <div class="sum-rows">
+          <div class="row"><span class="k" data-i18n="income">الدخل</span><span class="v num"><span id="sIncome">0</span> <small data-i18n="egp">جنيه</small></span></div>
+          <div class="row"><span class="k" data-i18n="exp">المصاريف</span><span class="v num"><span id="sExp">0</span> <small data-i18n="egp">جنيه</small></span></div>
+          <div class="row"><span class="k" data-i18n="netGoal">هدف الصافي</span><span class="v num"><span id="sGoal">0</span> <small data-i18n="egp">جنيه</small></span></div>
+        </div>
         <button class="btn" id="saveDay" data-i18n="saveDay">حفظ اليوم</button>
       </div>
     </section>
 
     <section class="page" data-page="set">
+      <div class="page-head"><span class="idx">07</span><h2 data-i18n="settings">الإعدادات</h2><span class="rule"></span></div>
       <div class="card">
-        <h2 data-i18n="settings">الإعدادات</h2>
         <div class="set-row"><span class="k" data-i18n="theme">المظهر</span>
           <div class="seg" id="segTheme">
             <button data-v="light" data-i18n="light">فاتح</button><button data-v="dark" data-i18n="dark">غامق</button>
@@ -361,7 +355,7 @@ nav button.active{background:var(--accent-soft);color:var(--accent)}
           <div class="seg" id="segLang">
             <button data-v="ar">عربي</button><button data-v="en">English</button>
           </div></div>
-        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.0.4</span></div>
+        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.0.5</span></div>
         <button class="btn ghost" id="checkUpdate" data-i18n="checkUpdate">فحص التحديث</button>
         <div class="upd-msg" id="updateMsg" role="status"></div>
         <button class="btn danger" id="resetData" data-i18n="reset">تصفير البيانات</button>
@@ -522,13 +516,13 @@ function calc(){
 }
 /* i18n */
 const I18N={
-ar:{hDebtLbl:'إجمالي الديون',egp:'جنيه',netDay:'صافي / يوم',grossDay:'إجمالي / يوم',work:'شغل',off:'إجازة',
+ar:{cal:'التقويم',brandSub:'ديونك · أيامك · صافيك',hDebtLbl:'إجمالي الديون',egp:'جنيه',netDay:'صافي / يوم',grossDay:'إجمالي / يوم',work:'شغل',off:'إجازة',
 income:'الدخل',dayGross:'إجمالي اليوم',goal:'الهدف',exp:'المصاريف',fuel:'بنزين',food:'أكل',km:'كيلومترات',
 other:'مصاريف تانية',oil:'احتياطي الزيت',total:'الإجمالي',debts:'الديون',addDebt:'+ دين',paid:'اتسدد',
 left:'الباقي',workDays:'أيام الشغل',day:'يوم',sum:'ملخص',dayNet:'صافي اليوم',netGoal:'هدف الصافي',
 saveDay:'حفظ اليوم',settings:'الإعدادات',theme:'المظهر',light:'فاتح',dark:'غامق',color:'اللون',
 motion:'الموشن',lang:'اللغة',reset:'تصفير البيانات',version:'النسخة',checkUpdate:'فحص التحديث',title:'حاسبة صافي اليوم'},
-en:{hDebtLbl:'Total debt',egp:'EGP',netDay:'Net / day',grossDay:'Gross / day',work:'Work',off:'Off',
+en:{cal:'Calendar',brandSub:'Debts · days · net',hDebtLbl:'Total debt',egp:'EGP',netDay:'Net / day',grossDay:'Gross / day',work:'Work',off:'Off',
 income:'Income',dayGross:'Day gross',goal:'Goal',exp:'Expenses',fuel:'Fuel',food:'Food',km:'Kilometers',
 other:'Other expenses',oil:'Oil reserve',total:'Total',debts:'Debts',addDebt:'+ Debt',paid:'Paid',
 left:'Remaining',workDays:'Work days',day:'days',sum:'Summary',dayNet:'Day net',netGoal:'Net goal',
@@ -554,7 +548,7 @@ S.settings=Object.assign({theme:'dark',accent:'green',motion:true,lang:'ar'},S.s
 function applySettings(){
   const st=S.settings, h=document.documentElement;
   h.dataset.theme=st.theme; h.dataset.accent=st.accent;
-  const bg=st.theme==='dark'?'#0a100d':'#edf2ee';
+  const bg=st.theme==='dark'?'#0a100d':'#eef2ec';
   document.getElementById('themeColor').content=bg;
   h.style.background=bg;
   h.classList.toggle('no-motion',!st.motion);
@@ -594,8 +588,9 @@ applySettings(); applyLang();
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.0.4';
+const APP_VERSION='1.0.5';
 document.getElementById('appVersion').textContent=APP_VERSION;
+var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};
 const cmpVer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);
   for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0)}return 0};
