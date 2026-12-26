@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حاسبة صافي اليوم</title>
-<meta name="theme-color" content="#175cd3">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7f9">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1017">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="صافي اليوم">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -15,6 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
+  color-scheme:light;
   --bg:#f6f7f9; --card:#fff; --ink:#101828; --muted:#667085; --faint:#98a2b3;
   --line:#eaecf0; --accent:#175cd3; --accent-soft:#eff4ff;
   --amber:#b54708; --amber-soft:#fffaeb; --good:#067647; --bad:#b42318;
@@ -26,6 +28,7 @@ html[data-accent="green"]{--accent:#067647;--accent-soft:#ecfdf3}
 html[data-accent="violet"]{--accent:#6941c6;--accent-soft:#f4f3ff}
 html[data-accent="amber"]{--accent:#b54708;--accent-soft:#fffaeb}
 html[data-theme="dark"]{
+  color-scheme:dark;
   --bg:#0d1017; --card:#161b26; --ink:#f2f4f7; --muted:#a6b0c2; --faint:#7c879c;
   --line:#232b3a; --accent:#5b9dff; --accent-soft:#16283f;
   --amber:#fdb022; --amber-soft:#2b2110; --good:#32d583; --bad:#f97066;
@@ -44,11 +47,12 @@ html[dir="ltr"] .toggle.on i{transform:translateX(20px)}
 html.no-motion *::after{animation:none!important;transition:none!important}
 body,.hero,.card,nav,.field input,.debt input,.arrow{transition:background .25s,border-color .25s,color .25s}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);
+html{background:var(--bg)}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);
   font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",sans-serif;
   -webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
-.wrap{max-width:440px;margin:0 auto;padding:20px 18px 118px}
+.wrap{max-width:440px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(118px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
 .num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -300,7 +304,7 @@ nav button.active{background:var(--accent-soft);color:var(--accent);font-weight:
           <div class="seg" id="segLang">
             <button data-v="ar">عربي</button><button data-v="en">English</button>
           </div></div>
-        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.0.0</span></div>
+        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.0.1</span></div>
         <button class="btn ghost" id="checkUpdate" data-i18n="checkUpdate">فحص التحديث</button>
         <div class="upd-msg" id="updateMsg" role="status"></div>
         <button class="btn danger" id="resetData" data-i18n="reset">تصفير البيانات</button>
@@ -493,6 +497,7 @@ S.settings=Object.assign({theme:'light',accent:'blue',motion:true,lang:'ar'},S.s
 function applySettings(){
   const st=S.settings, h=document.documentElement;
   h.dataset.theme=st.theme; h.dataset.accent=st.accent;
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.content=st.theme==='dark'?'#0d1017':'#f6f7f9');
   h.classList.toggle('no-motion',!st.motion);
   document.querySelectorAll('#segTheme button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.theme));
   document.querySelectorAll('#swatches .swatch').forEach(b=>b.classList.toggle('on',b.dataset.v===st.accent));
@@ -530,7 +535,7 @@ applySettings(); applyLang();
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.0.0';
+const APP_VERSION='1.0.1';
 document.getElementById('appVersion').textContent=APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};
 const cmpVer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);
