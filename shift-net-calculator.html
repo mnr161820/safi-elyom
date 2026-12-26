@@ -331,11 +331,117 @@ nav{backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) 
 nav button.active svg{animation:pop .38s var(--ease)}
 .burst-dot{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:60;
   background:#e8b34b;box-shadow:0 0 10px rgba(232,179,75,.8)}
+
+/* ── Future Motion v1.2 — موشنات مستقبلية ───────────────────
+   transform/opacity/clip-path بس، من غير لاج، وبتحترم إعداد الموشن */
+:root{--spring:cubic-bezier(.34,1.45,.5,1);--glide:cubic-bezier(.16,1,.3,1)}
+
+/* انتقال صفحات ثلاثي الأبعاد مع كشف دائري الاتجاه */
+.pages{perspective:1100px}
+.page.enter-f{animation:enterF3 .5s var(--glide) both;transform-origin:50% 30%}
+.page.enter-b{animation:enterB3 .5s var(--glide) both;transform-origin:50% 30%}
+@keyframes enterF3{
+  0%{opacity:0;transform:translateX(-46px) rotateY(7deg) scale(.975);clip-path:inset(0 0 0 12% round 34px)}
+  60%{opacity:1}
+  100%{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 34px)}}
+@keyframes enterB3{
+  0%{opacity:0;transform:translateX(46px) rotateY(-7deg) scale(.975);clip-path:inset(0 12% 0 0 round 34px)}
+  60%{opacity:1}
+  100%{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 34px)}}
+html[dir="ltr"] .page.enter-f{animation-name:enterB3}
+html[dir="ltr"] .page.enter-b{animation-name:enterF3}
+.page.dragging{animation:none!important;transition:none!important;will-change:transform,opacity}
+.page.snapback{transition:transform .45s var(--spring),opacity .3s ease}
+
+/* تتابع العناصر جوه الصفحة */
+.page.active .tile,.page.active .field,.page.active .row,.page.active .set-row,.page.active .debt{
+  animation:itemIn .5s var(--glide) backwards}
+.page.active .tile:nth-child(2),.page.active .field:nth-child(2),.page.active .row:nth-child(2),.page.active .set-row:nth-child(2){animation-delay:.05s}
+.page.active .tile:nth-child(3),.page.active .field:nth-child(3),.page.active .row:nth-child(3),.page.active .set-row:nth-child(3){animation-delay:.1s}
+.page.active .tile:nth-child(4),.page.active .field:nth-child(4),.page.active .row:nth-child(4),.page.active .set-row:nth-child(4){animation-delay:.15s}
+.page.active .tile:nth-child(5),.page.active .row:nth-child(5),.page.active .set-row:nth-child(5){animation-delay:.2s}
+.page.active .set-row:nth-child(6){animation-delay:.25s}
+@keyframes itemIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+
+/* أيام التقويم تتابع عند تغيير الشهر */
+.grid.slide-f .day,.grid.slide-b .day{animation:dayIn .38s var(--glide) backwards;animation-delay:calc(min(var(--i,0),28)*11ms)}
+@keyframes dayIn{from{opacity:0;transform:translateY(10px) scale(.8)}to{opacity:1;transform:none}}
+.day.pop::after{content:"";position:absolute;inset:2px;border-radius:15px;pointer-events:none;
+  border:2px solid var(--gold);animation:ringOut .45s var(--glide) forwards}
+@keyframes ringOut{from{opacity:.9;transform:scale(.82)}to{opacity:0;transform:scale(1.28)}}
+
+/* أرقام: نبضة نابضة عند التغيير */
+.num>span[id]{display:inline-block;transform-origin:50% 70%}
+.num>span[id].tick{animation:numTick .42s var(--spring)}
+@keyframes numTick{0%{transform:translateY(2px) scale(.96)}55%{transform:translateY(-2px) scale(1.045)}100%{transform:none}}
+.hero .total{background-size:220% 100%;animation:heroShine 7s ease-in-out infinite}
+@keyframes heroShine{0%,100%{background-position:0% 0}50%{background-position:90% 0}}
+
+/* لمس: ضغطة بنابض وميل خفيف للبلاطات */
+.btn,.arrow,.seg button,.swatch,.toggle{transition:transform .32s var(--spring),background .2s,color .2s,opacity .15s}
+.btn:active,.arrow:active{transform:scale(.94)}
+.tile,.hstat{transform-style:preserve-3d;will-change:transform}
+.tile.tilting,.hstat.tilting{transition:none}
+nav button{transition:flex .45s var(--spring),background .25s,color .25s,font-size .2s,transform .32s var(--spring)}
+nav button:active{transform:scale(.92)}
+nav button.active{animation:navGlow 2.6s ease-in-out infinite}
+@keyframes navGlow{0%,100%{box-shadow:0 14px 26px -14px rgba(8,42,30,.7)}
+  50%{box-shadow:0 14px 32px -12px rgba(47,191,143,.65)}}
+nav button.active svg{animation:pop .45s var(--spring)}
+
+/* شريط تقدم بلمعة ماشية */
+.bar i{position:relative}
+.bar i::after{content:"";position:absolute;inset:0;border-radius:99px;
+  background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);
+  transform:translateX(110%);animation:barShine 2.4s ease-in-out infinite}
+html[dir="ltr"] .bar i::after{transform:translateX(-110%);animation-name:barShineL}
+@keyframes barShine{0%{transform:translateX(110%)}55%,100%{transform:translateX(-110%)}}
+@keyframes barShineL{0%{transform:translateX(-110%)}55%,100%{transform:translateX(110%)}}
+
+/* حذف دين بانكماش ناعم */
+.debt.leaving{animation:debtOut .22s var(--glide) forwards;overflow:hidden}
+@keyframes debtOut{to{opacity:0;transform:translateX(26px) scale(.94)}}
+html[dir="ltr"] .debt.leaving{animation-name:debtOutL}
+@keyframes debtOutL{to{opacity:0;transform:translateX(-26px) scale(.94)}}
+
+/* تبديل المظهر/اللون بانسياب */
+html.theme-anim body,html.theme-anim .card,html.theme-anim .tile,html.theme-anim nav,
+html.theme-anim .field input,html.theme-anim .debt input,html.theme-anim .seg,html.theme-anim .row{
+  transition:background-color .4s ease,color .4s ease,border-color .4s ease}
+
+/* واجهة دخول: حلقات متمددة ومسح ضوئي وخروج دائري */
+#splash::before,#splash::after{content:"";position:absolute;left:50%;top:42%;border-radius:50%;
+  border:1px solid rgba(47,191,143,.35);pointer-events:none;transform:translate(-50%,-50%)}
+#splash::before{width:190px;height:190px;animation:splashRing 1.5s var(--glide) both}
+#splash::after{width:190px;height:190px;border-color:rgba(232,179,75,.3);animation:splashRing 1.5s .22s var(--glide) both}
+@keyframes splashRing{from{opacity:.85;transform:translate(-50%,-50%) scale(.55)}
+  to{opacity:0;transform:translate(-50%,-50%) scale(2.1)}}
+.splash-in{position:relative;z-index:1}
+.splash-scan{position:absolute;left:0;right:0;top:0;height:90px;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(47,191,143,.13),transparent);
+  animation:splashScan 1.35s var(--glide) both}
+@keyframes splashScan{from{transform:translateY(-110px)}to{transform:translateY(105dvh)}}
+.splash-orbit b{position:absolute;bottom:-3px;left:50%;width:6px;height:6px;border-radius:50%;
+  background:#2fbf8f;box-shadow:0 0 14px 3px rgba(47,191,143,.7);transform-origin:0 -63px;
+  animation:spinRev 4.4s linear infinite}
+.splash-mark{animation:splashPop .7s var(--spring) both,markGlow 1.6s ease-in-out .7s infinite}
+@keyframes markGlow{0%,100%{box-shadow:0 24px 44px -16px rgba(0,0,0,.65)}
+  50%{box-shadow:0 24px 54px -12px rgba(47,191,143,.55)}}
+#splash.done{opacity:1;transform:none;clip-path:circle(0% at 50% 42%);visibility:visible;
+  transition:clip-path .62s var(--glide),visibility .62s}
+#splash{clip-path:circle(130% at 50% 42%)}
+body.ready .hero{animation:heroIn .65s var(--glide) backwards}
+body.ready .topbar{animation:rise .5s var(--glide) both}
+@keyframes heroIn{from{opacity:0;transform:translateY(26px) scale(.965)}to{opacity:1;transform:none}}
+
+/* حفظ اليوم: نبضة نجاح */
+.btn.saved-pulse{animation:savePulse .5s var(--spring)}
+@keyframes savePulse{0%{transform:scale(1)}40%{transform:scale(1.035)}100%{transform:scale(1)}}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="splash-in">
-  <div class="splash-orbit"><i></i><div class="splash-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#f5f8f2" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-8M21 19H3"/></svg></div></div>
+<div id="splash" aria-hidden="true"><div class="splash-scan"></div><div class="splash-in">
+  <div class="splash-orbit"><i></i><b></b><div class="splash-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#f5f8f2" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-8M21 19H3"/></svg></div></div>
   <div class="splash-name">حاسبة صافي اليوم</div>
   <div class="splash-sub">ديونك · أيامك · صافيك</div>
   <div class="splash-line"><i></i></div>
@@ -347,7 +453,7 @@ nav button.active svg{animation:pop .38s var(--ease)}
       <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-8M21 19H3"/></svg></span>
       <span><span class="t" data-i18n="title">حاسبة صافي اليوم</span><div class="s" data-i18n="brandSub">ديونك · أيامك · صافيك</div></span>
     </div>
-    <span class="ver-chip num" id="verChip">v1.1.0</span>
+    <span class="ver-chip num" id="verChip">v1.2.0</span>
   </header>
 
   <section class="hero" id="hero"><div class="glow"></div><div class="orbit"><i></i></div>
@@ -462,7 +568,7 @@ nav button.active svg{animation:pop .38s var(--ease)}
           <div class="seg" id="segLang">
             <button data-v="ar">عربي</button><button data-v="en">English</button>
           </div></div>
-        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.1.0</span></div>
+        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.2.0</span></div>
         <button class="btn ghost" id="checkUpdate" data-i18n="checkUpdate">فحص التحديث</button>
         <div class="upd-msg" id="updateMsg" role="status"></div>
         <button class="btn danger" id="resetData" data-i18n="reset">تصفير البيانات</button>
@@ -485,8 +591,9 @@ function setNum(id,val){
   const to=Math.round(val), from=el._v||0; el._v=to;
   if(!motionOn()||from===to||document.hidden){el.textContent=fmt(to);return}
   cancelAnimationFrame(el._raf);
-  const t0=performance.now(), dur=Math.min(650,280+Math.abs(to-from)*.12);
-  const step=t=>{const k=Math.min((t-t0)/dur,1), e=1-Math.pow(1-k,4);
+  el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick');
+  const t0=performance.now(), dur=Math.min(720,320+Math.abs(to-from)*.12);
+  const step=t=>{const k=Math.min((t-t0)/dur,1), c=1.35, e=1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);
     el.textContent=fmt(from+(to-from)*e);
     if(k<1)el._raf=requestAnimationFrame(step)};
   el._raf=requestAnimationFrame(step);
@@ -528,12 +635,34 @@ function go(i){
 $('nav').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(b) go(TABS.findIndex(t=>t[0]===b.dataset.tab));
 });
-let tx=null;
-addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+let tx=null,ty=null,dragging=false;
+const activePage=()=>document.querySelector('.page.active');
+addEventListener('touchstart',e=>{
+  if(e.target.closest('input,nav,button')){tx=null;return}
+  tx=e.touches[0].clientX; ty=e.touches[0].clientY; dragging=false;
+},{passive:true});
+addEventListener('touchmove',e=>{
+  if(tx===null||!motionOn())return;
+  const dx=e.touches[0].clientX-tx, dy=e.touches[0].clientY-ty;
+  if(!dragging&&(Math.abs(dx)<14||Math.abs(dx)<Math.abs(dy)*1.4))return;
+  dragging=true;
+  const pg=activePage(); if(!pg)return;
+  pg.classList.add('dragging'); pg.classList.remove('snapback');
+  const pull=Math.max(-90,Math.min(90,dx*.38));
+  pg.style.transform=`translateX(${pull}px) scale(${1-Math.abs(pull)*.00045})`;
+  pg.style.opacity=String(1-Math.abs(pull)*.0022);
+},{passive:true});
 addEventListener('touchend',e=>{
-  if(tx===null||e.target.closest('input,nav'))return;
+  if(tx===null)return;
   const dx=e.changedTouches[0].clientX-tx; tx=null;
-  if(Math.abs(dx)>70) go(cur+(dx>0?-1:1));
+  const pg=activePage();
+  if(pg&&dragging){
+    pg.classList.remove('dragging');
+    if(Math.abs(dx)>70){pg.style.transform='';pg.style.opacity='';go(cur+(dx>0?-1:1));dragging=false;return}
+    pg.classList.add('snapback'); pg.style.transform=''; pg.style.opacity='';
+    setTimeout(()=>pg.classList.remove('snapback'),480);
+  }else if(Math.abs(dx)>70&&!e.target.closest('input,nav')) go(cur+(dx>0?-1:1));
+  dragging=false;
 },{passive:true});
 
 /* Calendar */
@@ -557,7 +686,7 @@ function renderCal(){
   for(let d=1;d<=days;d++){
     const k=keyOf(y,m,d), st=S.days[k]||'';
     const today=(y===now.getFullYear()&&m===now.getMonth()&&d===now.getDate())?' today':'';
-    html+=`<button class="day num ${st}${today}" data-k="${k}">${d}${S.saved[k]!=null?'<span class="dot"></span>':''}</button>`;
+    html+=`<button class="day num ${st}${today}" style="--i:${d}" data-k="${k}">${d}${S.saved[k]!=null?'<span class="dot"></span>':''}</button>`;
   }
   $('grid').innerHTML=html;
 }
@@ -589,7 +718,9 @@ $('debtList').addEventListener('input',e=>{
 $('debtList').addEventListener('click',e=>{
   const i=e.target.dataset.del;
   if(i==null)return;
-  S.debts.splice(i,1); save(); renderDebts(); calc();
+  const row=e.target.closest('.debt');
+  const done=()=>{S.debts.splice(i,1); save(); renderDebts(); calc()};
+  if(row&&motionOn()){row.classList.add('leaving'); setTimeout(done,210)} else done();
 });
 $('addDebt').onclick=()=>{S.debts.push({name:'',amt:0});save();renderDebts();
   const last=document.querySelector('.debt:last-child .name'); if(last)last.focus();};
@@ -603,6 +734,7 @@ $('saveDay').onclick=()=>{
   const k=keyOf(now.getFullYear(),now.getMonth(),now.getDate());
   S.saved[k]=Math.round(dayNet()); save(); renderCal(); calc();
   $('saveDay').textContent=lang()==='en'?'Saved ✓':'اتحفظ ✓';
+  if(motionOn()){$('saveDay').classList.remove('saved-pulse');void $('saveDay').offsetWidth;$('saveDay').classList.add('saved-pulse')}
   setTimeout(()=>$('saveDay').textContent=I18N[lang()].saveDay,1400);
 };
 
@@ -672,8 +804,11 @@ $('segLang').addEventListener('click',e=>{
 
 /* Settings */
 S.settings=Object.assign({theme:'dark',accent:'green',motion:true,lang:'ar'},S.settings||{});
+let settingsInit=false;
 function applySettings(){
   const st=S.settings, h=document.documentElement;
+  if(settingsInit&&motionOn()){h.classList.add('theme-anim');
+    clearTimeout(h._ta); h._ta=setTimeout(()=>h.classList.remove('theme-anim'),450)}
   h.dataset.theme=st.theme; h.dataset.accent=st.accent;
   const bg=st.theme==='dark'?'#0a100d':'#eef2ec';
   document.getElementById('themeColor').content=bg;
@@ -709,7 +844,7 @@ $('resetData').onclick=()=>{
   b.classList.remove('armed'); b.textContent=lang()==='en'?'Reset ✓':'اتصفرت ✓';
   setTimeout(()=>b.textContent=I18N[lang()].reset,1400);
 };
-applySettings(); applyLang();
+applySettings(); settingsInit=true; applyLang();
 
 /* ── لمسات تفاعلية + واجهة الدخول ── */
 (function(){
@@ -737,6 +872,24 @@ applySettings(); applyLang();
     hero.addEventListener('pointerleave',reset);
     hero.addEventListener('pointerup',()=>setTimeout(reset,180));
   }
+
+  /* ميل ثلاثي خفيف للبلاطات عند اللمس */
+  if(motionOn())document.querySelectorAll('.tile,.hstat').forEach(el=>{
+    let raf2=null;
+    el.addEventListener('pointermove',e=>{
+      if(raf2)return;
+      raf2=requestAnimationFrame(()=>{raf2=null;
+        const r=el.getBoundingClientRect();
+        const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+        el.classList.add('tilting');
+        el.style.transform=`perspective(700px) rotateX(${(0.5-y)*5}deg) rotateY(${(x-0.5)*5}deg) scale(.985)`;
+      });
+    },{passive:true});
+    const flat=()=>{el.classList.remove('tilting');el.style.transform=''};
+    el.addEventListener('pointerleave',flat);
+    el.addEventListener('pointerup',()=>setTimeout(flat,140));
+    el.addEventListener('pointercancel',flat);
+  });
 
   /* Ripple على الأزرار */
   document.addEventListener('pointerdown',e=>{
@@ -774,7 +927,7 @@ applySettings(); applyLang();
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.1.0';
+const APP_VERSION='1.2.0';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};
