@@ -242,6 +242,8 @@ html[dir="rtl"] .brand{direction:rtl}
 .settings-btn svg{width:21px;height:21px}
 .settings-btn:active{transform:scale(.94)}
 .settings-btn.active{color:#f5f8f2;border-color:transparent;background:linear-gradient(150deg,#1d7a55,#082a1e)}
+/* الإعدادات من غير كارت الديون — الديون في صفحتها */
+body.on-settings .hero{display:none}
 .income-panel{margin-top:26px;padding:22px;border:1px solid var(--line);border-radius:27px;
   background:linear-gradient(155deg,color-mix(in srgb,var(--accent-soft) 72%,var(--card2)),var(--card2));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
@@ -654,6 +656,23 @@ nav button.active svg{animation:none}
 .wday.today .d{color:var(--gold)}
 .wday.off{opacity:.45}
 .wday.empty{opacity:.55}
+
+/* شغل أخضر وإجازة أزرق ثابتين مهما كان لون التمييز */
+.day.work{background:linear-gradient(155deg,#1db57f,#0b7a55);color:#fff;box-shadow:0 12px 22px -12px rgba(11,122,85,.65)}
+html[data-theme="dark"] .day.work{background:linear-gradient(155deg,#22c58c,#0e8a5f)}
+.day.off{background:#dbeafe;color:#175cd3;box-shadow:inset 0 0 0 1.5px #93c5fd}
+html[data-theme="dark"] .day.off{background:#16263f;color:#8fbcff;box-shadow:inset 0 0 0 1.5px #2f5f9e}
+.day.today,.day.work.today,.day.off.today{box-shadow:inset 0 0 0 2px var(--card),inset 0 0 0 4px var(--ink)}
+.legend{margin-top:18px}
+.legend .w{background:#0fa36e}
+.legend .o{background:#dbeafe;box-shadow:inset 0 0 0 1.5px #93c5fd}
+html[data-theme="dark"] .legend .o{background:#16263f;box-shadow:inset 0 0 0 1.5px #2f5f9e}
+.day-status{text-align:center;margin-top:20px;font-size:14.5px;font-weight:700;min-height:21px}
+.day-status .sw{display:inline-block;width:11px;height:11px;border-radius:4px;margin-inline-end:8px;vertical-align:-1px}
+.day-status .sw.work{background:#0fa36e}
+.day-status .sw.off{background:#dbeafe;box-shadow:inset 0 0 0 1.5px #93c5fd}
+html[data-theme="dark"] .day-status .sw.off{background:#16263f;box-shadow:inset 0 0 0 1.5px #2f5f9e}
+.day-status .sw.none{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
 </style>
 </head>
 <body>
@@ -694,6 +713,7 @@ nav button.active svg{animation:none}
         </div>
         <div class="week" id="week"></div>
         <div class="grid" id="grid"></div>
+        <div class="day-status" id="dayStatus" role="status"></div>
         <div class="legend"><span><i class="w"></i><span data-i18n="work">شغل</span></span><span><i class="o"></i><span data-i18n="off">إجازة</span></span></div>
         <div class="income-panel">
           <div class="income-head">
@@ -798,7 +818,7 @@ nav button.active svg{animation:none}
           <div class="seg" id="segLang">
             <button data-v="ar">عربي</button><button data-v="en">English</button>
           </div></div>
-        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.4.0</span></div>
+        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.4.1</span></div>
         <button class="btn ghost" id="checkUpdate" data-i18n="checkUpdate">فحص التحديث</button>
         <div class="upd-msg" id="updateMsg" role="status"></div>
         <button class="btn danger" id="resetData" data-i18n="reset">تصفير البيانات</button>
@@ -981,6 +1001,7 @@ function go(i){
   });
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===PAGES[cur]));
   const sb=$('settingsBtn'); if(sb){sb.classList.toggle('active',PAGES[cur]==='set');sb.setAttribute('aria-current',PAGES[cur]==='set'?'page':'false')}
+  document.body.classList.toggle('on-settings',PAGES[cur]==='set');
   window.scrollTo(0,0);
 }
 $('settingsBtn').addEventListener('click',()=>go(PAGES.indexOf('set')));
@@ -1026,6 +1047,13 @@ const lang=()=>(S.settings&&S.settings.lang)||'ar';
 const now=new Date();
 let view=new Date(now.getFullYear(),now.getMonth(),1);
 const keyOf=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+let lastDay=keyOf(now.getFullYear(),now.getMonth(),now.getDate());
+function updateDayStatus(k){
+  const el=$('dayStatus'); if(!el)return;
+  const st=S.days[k]||'', [y,m,d]=k.split('-').map(Number), en=lang()==='en';
+  const txt=st==='work'?(en?'Work':'شغل'):st==='off'?(en?'Off':'إجازة'):(en?'Not set':'مش متحدد');
+  el.innerHTML=`<span class="sw ${st||'none'}"></span>${d} ${MONTHS[lang()][m-1]} — ${txt}`;
+}
 function renderCal(){
   const y=view.getFullYear(),m=view.getMonth();
   $('monthName').textContent=`${MONTHS[lang()][m]} ${y}`;
@@ -1038,14 +1066,17 @@ function renderCal(){
   for(let d=1;d<=days;d++){
     const k=keyOf(y,m,d), st=S.days[k]||'';
     const today=(y===now.getFullYear()&&m===now.getMonth()&&d===now.getDate())?' today':'';
-    html+=`<button class="day num ${st}${today}" style="--i:${d}" data-k="${k}">${d}${(S.saved[k]!=null||S.entries[k])?'<span class="dot"></span>':''}</button>`;
+    const stTxt=st==='work'?(lang()==='en'?'Work':'شغل'):st==='off'?(lang()==='en'?'Off':'إجازة'):(lang()==='en'?'Not set':'مش متحدد');
+    html+=`<button class="day num ${st}${today}" style="--i:${d}" data-k="${k}" aria-label="${d} ${MONTHS[lang()][m]} — ${stTxt}">${d}${(S.saved[k]!=null||S.entries[k])?'<span class="dot"></span>':''}</button>`;
   }
   $('grid').innerHTML=html;
+  updateDayStatus(lastDay);
 }
 $('grid').addEventListener('click',e=>{
   const b=e.target.closest('.day'); if(!b)return;
   const k=b.dataset.k, st=S.days[k];
   if(!st)S.days[k]='work'; else if(st==='work')S.days[k]='off'; else delete S.days[k];
+  lastDay=k;
   save(); renderCal(); calc();
   const nb=document.querySelector(`[data-k="${k}"]`);
   if(nb)nb.classList.add('pop');
@@ -1848,7 +1879,7 @@ initFirebase();
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.4.0';
+const APP_VERSION='1.4.1';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};
