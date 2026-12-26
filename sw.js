@@ -1,12 +1,11 @@
 /* حاسبة صافي اليوم — Service Worker
    عند إصدار نسخة جديدة: غيّر VERSION هنا، وAPP_VERSION في
    shift-net-calculator.html، وversion في version.json (نفس الرقم في التلاتة). */
-const VERSION = '1.0.5';
+const VERSION = '1.0.6';
 const CACHE = 'shift-net-v' + VERSION;
 const CORE = [
   './shift-net-calculator.html',
   './index.html',
-  './manifest.webmanifest',
   './icon.svg',
 ];
 
@@ -35,8 +34,9 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // فحص التحديث لازم ييجي من الشبكة دايمًا، مش من الكاش
-  if (url.pathname.endsWith('/version.json') || url.pathname.endsWith('/sw.js')) {
+  // فحص التحديث والمانيفست لازم ييجوا من الشبكة دايمًا، مش من الكاش
+  // (المانيفست من الكاش كان بيخلي كروم يشوف ألوان التثبيت القديمة الزرقا)
+  if (url.pathname.endsWith('/version.json') || url.pathname.endsWith('/sw.js') || url.pathname.endsWith('/manifest.webmanifest')) {
     event.respondWith(fetch(req, { cache: 'no-store' }));
     return;
   }
