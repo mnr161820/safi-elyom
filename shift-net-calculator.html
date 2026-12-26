@@ -232,6 +232,38 @@ nav button.active{flex:2.1;font-size:12.5px;color:#f5f8f2;
   background:linear-gradient(155deg,#17694a,#082a1e);box-shadow:0 14px 26px -14px rgba(8,42,30,.7)}
 html[data-theme="dark"] nav button.active{background:linear-gradient(155deg,#1d7a55,#0c3b2a)}
 
+
+/* ── التقويم والدخل + الإعدادات فوق على الشمال ───────────── */
+.topbar{direction:ltr;gap:10px}
+.top-actions{display:flex;align-items:center;gap:8px;direction:ltr;flex:none}
+.brand{margin-left:auto}
+html[dir="rtl"] .brand{direction:rtl}
+.settings-btn{width:42px;height:42px;flex:none;border:1px solid var(--line);background:var(--card);
+  color:var(--muted);border-radius:15px;display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 14px 28px -20px var(--shadow);transition:transform .45s var(--glide),background .35s,color .35s,border-color .35s}
+.settings-btn svg{width:21px;height:21px}
+.settings-btn:active{transform:scale(.94)}
+.settings-btn.active{color:#f5f8f2;border-color:transparent;background:linear-gradient(150deg,#1d7a55,#082a1e)}
+.income-panel{margin-top:26px;padding:22px;border:1px solid var(--line);border-radius:27px;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--accent-soft) 72%,var(--card2)),var(--card2));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.income-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.income-title{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700}
+.income-title::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--gold);
+  box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 16%,transparent)}
+.income-goal{display:flex;align-items:baseline;gap:6px;padding:8px 13px;border:1px solid var(--line);
+  border-radius:99px;background:color-mix(in srgb,var(--card) 72%,transparent);white-space:nowrap}
+.income-goal .k{font-size:11.5px;color:var(--muted);font-weight:600}
+.income-goal .v{font-size:16px;font-weight:800}
+.income-goal .v small{font-size:10.5px;color:var(--faint);font-weight:600}
+.income-panel .field.hero-input input{padding:21px 22px;font-size:34px;background:color-mix(in srgb,var(--card) 82%,transparent)}
+.income-panel .bar{margin:18px 0 2px}
+@media (max-width:380px){
+  .brand .s{display:none}
+  .income-panel{padding:19px}
+  .income-goal{padding-inline:10px}
+}
+
 /* ── Aurora Orbit — أحدث تصميم + حركات ─────────────────── */
 body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(70px);
   pointer-events:none;z-index:0;will-change:transform}
@@ -437,7 +469,7 @@ body.ready .topbar{animation:rise .5s var(--glide) both}
 .btn.saved-pulse{animation:savePulse .5s var(--spring)}
 @keyframes savePulse{0%{transform:scale(1)}40%{transform:scale(1.035)}100%{transform:scale(1)}}
 
-/* ── Stable Slow Motion v1.2.2 — حركة بطيئة انسيابية هادية من غير اهتزاز ──
+/* ── Stable Slow Motion v1.2.3 — حركة بطيئة انسيابية هادية من غير اهتزاز ──
    شيلنا النابض المبالغ (overshoot) والحركات المتداخلة على نفس العنصر،
    وبطّأنا الانتقالات وخليّناها glide ناعم بيستقر من غير رعشة. */
 :root{--spring:cubic-bezier(.22,1,.36,1);--glide:cubic-bezier(.22,1,.36,1);--ease:cubic-bezier(.22,1,.36,1)}
@@ -548,11 +580,11 @@ nav button.active svg{animation:none}
 <div class="wrap">
 
   <header class="topbar">
+    <span class="top-actions"><button class="settings-btn" id="settingsBtn" type="button" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></button><span class="ver-chip num" id="verChip">v1.2.3</span></span>
     <div class="brand">
       <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-8M21 19H3"/></svg></span>
       <span><span class="t" data-i18n="title">حاسبة صافي اليوم</span><div class="s" data-i18n="brandSub">ديونك · أيامك · صافيك</div></span>
     </div>
-    <span class="ver-chip num" id="verChip">v1.2.2</span>
   </header>
 
   <section class="hero" id="hero"><div class="glow"></div><div class="orbit"><i></i></div>
@@ -567,7 +599,7 @@ nav button.active svg{animation:none}
   <div class="pages" id="pages">
 
     <section class="page active" data-page="cal">
-      <div class="page-head"><span class="idx">01</span><h2 data-i18n="cal">التقويم</h2><span class="rule"></span></div>
+      <div class="page-head"><span class="idx">01</span><h2 data-i18n="calIncome">التقويم والدخل</h2><span class="rule"></span></div>
       <div class="card">
         <div class="cal-head">
           <button class="arrow" id="prevM" aria-label="الشهر اللي فات">›</button>
@@ -577,21 +609,20 @@ nav button.active svg{animation:none}
         <div class="week" id="week"></div>
         <div class="grid" id="grid"></div>
         <div class="legend"><span><i class="w"></i><span data-i18n="work">شغل</span></span><span><i class="o"></i><span data-i18n="off">إجازة</span></span></div>
-      </div>
-    </section>
-
-    <section class="page" data-page="income">
-      <div class="page-head"><span class="idx">02</span><h2 data-i18n="income">الدخل</h2><span class="rule"></span></div>
-      <div class="card">
-        <div class="field hero-input"><label data-i18n="dayGross">إجمالي اليوم</label>
-          <input id="income" type="number" inputmode="decimal" placeholder="0"></div>
-        <div class="bar"><i id="incomeBar"></i></div>
-        <div class="row"><span class="k" data-i18n="goal">الهدف</span><span class="v num"><span id="incomeGoal">0</span> <small data-i18n="egp">جنيه</small></span></div>
+        <div class="income-panel">
+          <div class="income-head">
+            <span class="income-title" data-i18n="income">الدخل</span>
+            <span class="income-goal"><span class="k" data-i18n="goal">الهدف</span><span class="v num"><span id="incomeGoal">0</span> <small data-i18n="egp">جنيه</small></span></span>
+          </div>
+          <div class="field hero-input"><label data-i18n="dayGross">إجمالي اليوم</label>
+            <input id="income" type="number" inputmode="decimal" placeholder="0"></div>
+          <div class="bar"><i id="incomeBar"></i></div>
+        </div>
       </div>
     </section>
 
     <section class="page" data-page="exp">
-      <div class="page-head"><span class="idx">03</span><h2 data-i18n="exp">المصاريف</h2><span class="rule"></span></div>
+      <div class="page-head"><span class="idx">02</span><h2 data-i18n="exp">المصاريف</h2><span class="rule"></span></div>
       <div class="card">
         <div class="grid2">
           <div class="field"><label data-i18n="fuel">بنزين</label><input id="fuel" type="number" inputmode="decimal" placeholder="0"></div>
@@ -607,7 +638,7 @@ nav button.active svg{animation:none}
     </section>
 
     <section class="page" data-page="debts">
-      <div class="page-head"><span class="idx">04</span><h2 data-i18n="debts">الديون</h2><span class="rule"></span></div>
+      <div class="page-head"><span class="idx">03</span><h2 data-i18n="debts">الديون</h2><span class="rule"></span></div>
       <div class="card">
         <div id="debtList"></div>
         <button class="btn ghost" id="addDebt" data-i18n="addDebt">+ دين</button>
@@ -617,7 +648,7 @@ nav button.active svg{animation:none}
     </section>
 
     <section class="page" data-page="goal">
-      <div class="page-head"><span class="idx">05</span><h2 data-i18n="goal">الهدف</h2><span class="rule"></span></div>
+      <div class="page-head"><span class="idx">04</span><h2 data-i18n="goal">الهدف</h2><span class="rule"></span></div>
       <div class="card">
         <div class="bar" style="margin-top:2px"><i id="goalBar"></i></div>
         <div class="tiles">
@@ -631,7 +662,7 @@ nav button.active svg{animation:none}
     </section>
 
     <section class="page" data-page="sum">
-      <div class="page-head"><span class="idx">06</span><h2 data-i18n="sum">ملخص</h2><span class="rule"></span></div>
+      <div class="page-head"><span class="idx">05</span><h2 data-i18n="sum">ملخص</h2><span class="rule"></span></div>
       <div class="card">
         <div class="sum-hero">
           <div class="center-lbl" data-i18n="dayNet">صافي اليوم</div>
@@ -648,7 +679,7 @@ nav button.active svg{animation:none}
     </section>
 
     <section class="page" data-page="set">
-      <div class="page-head"><span class="idx">07</span><h2 data-i18n="settings">الإعدادات</h2><span class="rule"></span></div>
+      <div class="page-head"><span class="idx">06</span><h2 data-i18n="settings">الإعدادات</h2><span class="rule"></span></div>
       <div class="card">
         <div class="set-row"><span class="k" data-i18n="theme">المظهر</span>
           <div class="seg" id="segTheme">
@@ -665,7 +696,7 @@ nav button.active svg{animation:none}
           <div class="seg" id="segLang">
             <button data-v="ar">عربي</button><button data-v="en">English</button>
           </div></div>
-        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.2.2</span></div>
+        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.2.3</span></div>
         <button class="btn ghost" id="checkUpdate" data-i18n="checkUpdate">فحص التحديث</button>
         <div class="upd-msg" id="updateMsg" role="status"></div>
         <button class="btn danger" id="resetData" data-i18n="reset">تصفير البيانات</button>
@@ -702,22 +733,21 @@ const num=id=>parseFloat($(id).value)||0;
 
 /* Nav */
 let cur=0;
+const PAGES=[...document.querySelectorAll('.page')].map(p=>p.dataset.page);
 const TABS=[
- ['cal',['التقويم','Calendar'],'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
- ['income',['الدخل','Income'],'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/>'],
+ ['cal',['التقويم والدخل','Calendar'],'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
  ['exp',['المصاريف','Expenses'],'<path d="M5 21V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 21h14M15 9l3 3v5a2 2 0 0 0 4 0V9l-3-3"/>'],
  ['debts',['الديون','Debts'],'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'],
  ['goal',['الهدف','Goal'],'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'],
- ['sum',['ملخص','Summary'],'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
- ['set',['الإعدادات','Settings'],'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>']
+ ['sum',['ملخص','Summary'],'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>']
 ];
 function renderNav(){
   const li=S.settings&&S.settings.lang==='en'?1:0;
   $('nav').innerHTML=TABS.map(([id,label,path],i)=>
-   `<button data-tab="${id}" class="${i===cur?'active':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${path}</svg>${label[li]}</button>`).join('');
+   `<button data-tab="${id}" class="${id===PAGES[cur]?'active':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${path}</svg>${label[li]}</button>`).join('');
 }
 function go(i){
-  const next=Math.max(0,Math.min(TABS.length-1,i));
+  const next=Math.max(0,Math.min(PAGES.length-1,i));
   const dir=next>cur?'enter-f':next<cur?'enter-b':'';
   cur=next;
   document.querySelectorAll('.page').forEach((p,j)=>{
@@ -725,11 +755,13 @@ function go(i){
     p.classList.remove('enter-f','enter-b');
     if(j===cur&&dir){void p.offsetWidth;p.classList.add(dir)}
   });
-  document.querySelectorAll('#nav button').forEach((b,j)=>b.classList.toggle('active',j===cur));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===PAGES[cur]));
+  const sb=$('settingsBtn'); if(sb){sb.classList.toggle('active',PAGES[cur]==='set');sb.setAttribute('aria-current',PAGES[cur]==='set'?'page':'false')}
   window.scrollTo(0,0);
 }
+$('settingsBtn').addEventListener('click',()=>go(PAGES.indexOf('set')));
 $('nav').addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(b) go(TABS.findIndex(t=>t[0]===b.dataset.tab));
+  const b=e.target.closest('button'); if(b) go(PAGES.indexOf(b.dataset.tab));
 });
 let tx=null,ty=null,dragging=false;
 const activePage=()=>document.querySelector('.page.active');
@@ -871,13 +903,13 @@ function calc(){
 }
 /* i18n */
 const I18N={
-ar:{cal:'التقويم',brandSub:'ديونك · أيامك · صافيك',hDebtLbl:'إجمالي الديون',egp:'جنيه',netDay:'صافي / يوم',grossDay:'إجمالي / يوم',work:'شغل',off:'إجازة',
+ar:{cal:'التقويم',calIncome:'التقويم والدخل',brandSub:'ديونك · أيامك · صافيك',hDebtLbl:'إجمالي الديون',egp:'جنيه',netDay:'صافي / يوم',grossDay:'إجمالي / يوم',work:'شغل',off:'إجازة',
 income:'الدخل',dayGross:'إجمالي اليوم',goal:'الهدف',exp:'المصاريف',fuel:'بنزين',food:'أكل',km:'كيلومترات',
 other:'مصاريف تانية',oil:'احتياطي الزيت',total:'الإجمالي',debts:'الديون',addDebt:'+ دين',paid:'اتسدد',
 left:'الباقي',workDays:'أيام الشغل',day:'يوم',sum:'ملخص',dayNet:'صافي اليوم',netGoal:'هدف الصافي',
 saveDay:'حفظ اليوم',settings:'الإعدادات',theme:'المظهر',light:'فاتح',dark:'غامق',color:'اللون',
 motion:'الموشن',lang:'اللغة',reset:'تصفير البيانات',version:'النسخة',checkUpdate:'فحص التحديث',title:'حاسبة صافي اليوم'},
-en:{cal:'Calendar',brandSub:'Debts · days · net',hDebtLbl:'Total debt',egp:'EGP',netDay:'Net / day',grossDay:'Gross / day',work:'Work',off:'Off',
+en:{cal:'Calendar',calIncome:'Calendar & income',brandSub:'Debts · days · net',hDebtLbl:'Total debt',egp:'EGP',netDay:'Net / day',grossDay:'Gross / day',work:'Work',off:'Off',
 income:'Income',dayGross:'Day gross',goal:'Goal',exp:'Expenses',fuel:'Fuel',food:'Food',km:'Kilometers',
 other:'Other expenses',oil:'Oil reserve',total:'Total',debts:'Debts',addDebt:'+ Debt',paid:'Paid',
 left:'Remaining',workDays:'Work days',day:'days',sum:'Summary',dayNet:'Day net',netGoal:'Net goal',
@@ -888,6 +920,7 @@ function applyLang(){
   h.lang=l; h.dir=l==='en'?'ltr':'rtl';
   document.title=I18N[l].title;
   document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=I18N[l][el.dataset.i18n]});
+  const sb=$('settingsBtn'); if(sb){sb.setAttribute('aria-label',I18N[l].settings);sb.title=I18N[l].settings}
   document.querySelectorAll('#segLang button').forEach(b=>b.classList.toggle('on',b.dataset.v===l));
   $('prevM').textContent=l==='en'?'‹':'›';
   $('nextM').textContent=l==='en'?'›':'‹';
@@ -1020,7 +1053,7 @@ applySettings(); settingsInit=true; applyLang();
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.2.2';
+const APP_VERSION='1.2.3';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};
