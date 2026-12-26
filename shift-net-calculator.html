@@ -189,6 +189,8 @@ html[data-theme="dark"] .day.work{background:linear-gradient(155deg,#2fbf8f,#145
 .diff.bad{color:var(--bad)}
 .sum-rows{margin-top:28px}
 
+function slideGrid(c){const g=$('grid');g.classList.remove('slide-f','slide-b');void g.offsetWidth;g.classList.add(c)}
+
 /* Debts */
 .debt{display:flex;gap:10px;margin-bottom:12px;align-items:center;animation:pageIn .25s var(--ease) both}
 .debt input{border:1px solid var(--line);background:var(--input);border-radius:18px;padding:15px 16px;outline:none;min-width:0}
@@ -230,9 +232,114 @@ nav button svg{width:22px;height:22px;flex:none}
 nav button.active{flex:2.1;font-size:12.5px;color:#f5f8f2;
   background:linear-gradient(155deg,#17694a,#082a1e);box-shadow:0 14px 26px -14px rgba(8,42,30,.7)}
 html[data-theme="dark"] nav button.active{background:linear-gradient(155deg,#1d7a55,#0c3b2a)}
+
+/* ── Aurora Orbit — أحدث تصميم + حركات ─────────────────── */
+body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(70px);
+  pointer-events:none;z-index:0;will-change:transform}
+body::before{width:340px;height:340px;top:-120px;inset-inline-start:-110px;
+  background:radial-gradient(circle,rgba(47,191,143,.5),transparent 65%);
+  animation:auroraA 14s ease-in-out infinite alternate}
+body::after{width:300px;height:300px;bottom:-110px;inset-inline-end:-100px;
+  background:radial-gradient(circle,rgba(232,179,75,.38),transparent 65%);
+  animation:auroraB 17s ease-in-out infinite alternate}
+html[data-theme="light"] body::before{opacity:.55}
+html[data-theme="light"] body::after{opacity:.5}
+@keyframes auroraA{from{transform:translate(0,0) scale(1)}to{transform:translate(70px,46px) scale(1.18)}}
+@keyframes auroraB{from{transform:translate(0,0) scale(1.1)}to{transform:translate(-64px,-52px) scale(.94)}}
+.wrap{position:relative;z-index:1}
+body:not(.ready) .topbar,body:not(.ready) .hero,body:not(.ready) nav{animation-play-state:paused}
+
+/* Splash / واجهة الدخول */
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;
+  background:
+    radial-gradient(90% 60% at 85% -10%,rgba(232,179,75,.28),transparent 55%),
+    radial-gradient(90% 70% at 8% 112%,rgba(47,191,143,.34),transparent 58%),
+    linear-gradient(160deg,#0d2c20,#060d0a 70%);
+  color:#f5f8f2;transition:opacity .55s var(--ease),transform .55s var(--ease),visibility .55s;
+  animation:splashFallback .6s ease 2.6s forwards}
+#splash.done{opacity:0;transform:translateY(-26px) scale(1.02);visibility:hidden;pointer-events:none}
+@keyframes splashFallback{to{opacity:0;visibility:hidden;pointer-events:none}}
+.splash-in{text-align:center;padding:24px}
+.splash-orbit{position:relative;width:132px;height:132px;margin:0 auto 30px}
+.splash-orbit::before,.splash-orbit::after{content:"";position:absolute;border-radius:50%}
+.splash-orbit::before{inset:0;border:1px dashed rgba(232,179,75,.55);animation:spin 9s linear infinite}
+.splash-orbit::after{inset:16px;border:1px solid rgba(47,191,143,.4);animation:spinRev 7s linear infinite}
+.splash-orbit i{position:absolute;top:-4px;left:50%;width:9px;height:9px;border-radius:50%;
+  background:#e8b34b;box-shadow:0 0 18px 4px rgba(232,179,75,.65);transform-origin:0 70px;
+  animation:spin 3.2s linear infinite}
+.splash-mark{position:absolute;inset:34px;border-radius:24px;display:grid;place-items:center;
+  background:linear-gradient(150deg,#1d7a55,#082a1e);box-shadow:0 24px 44px -16px rgba(0,0,0,.65);
+  animation:splashPop .7s var(--ease) both}
+.splash-mark svg{width:34px;height:34px}
+@keyframes splashPop{from{opacity:0;transform:scale(.7) rotate(-6deg)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinRev{to{transform:rotate(-360deg)}}
+.splash-name{font-size:30px;font-weight:700;letter-spacing:-.01em;animation:rise .6s .18s var(--ease) both}
+.splash-sub{font-size:13px;color:rgba(245,248,242,.62);margin-top:8px;animation:rise .6s .3s var(--ease) both}
+.splash-line{width:120px;height:3px;border-radius:99px;background:rgba(245,248,242,.14);
+  margin:30px auto 0;overflow:hidden}
+.splash-line i{display:block;height:100%;width:100%;border-radius:99px;transform-origin:right;
+  background:linear-gradient(90deg,#e8b34b,#2fbf8f);animation:splashBar 1.15s var(--ease) both}
+html[dir="ltr"] .splash-line i{transform-origin:left}
+@keyframes splashBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* Hero orbital glass */
+.hero{--mx:78%;--my:12%;transform-style:preserve-3d;will-change:transform}
+.hero .glow{position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(240px 180px at var(--mx) var(--my),rgba(255,255,255,.17),transparent 65%)}
+.hero .orbit{position:absolute;width:300px;height:300px;inset-inline-end:-118px;top:-158px;
+  border:1px dashed rgba(232,179,75,.4);border-radius:50%;animation:spin 30s linear infinite;pointer-events:none}
+.hero .orbit i{position:absolute;top:22px;inset-inline-start:44px;width:8px;height:8px;border-radius:50%;
+  background:#e8b34b;box-shadow:0 0 16px 4px rgba(232,179,75,.6)}
+.hero .orbit::after{content:"";position:absolute;inset:34px;border:1px solid rgba(245,248,242,.12);
+  border-radius:50%}
+.hero .eyebrow,.hero .total{position:relative;z-index:1}
+.hero .total{background:linear-gradient(100deg,#fff 30%,#b9f0d8 55%,#e8b34b 85%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero .total small{-webkit-text-fill-color:#e8b34b}
+.hstat{transition:transform .25s var(--ease),background .25s}
+.hstat:active{transform:scale(.96);background:rgba(245,248,242,.15)}
+
+/* Glass cards + stagger */
+.card{background:color-mix(in srgb,var(--card) 84%,transparent);
+  backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);
+  box-shadow:0 30px 54px -36px var(--shadow),inset 0 1px 0 rgba(255,255,255,.06)}
+.page.active .page-head{animation:rise .42s var(--ease) both}
+.page.active .card{animation:cardIn .52s .05s var(--ease) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(20px) scale(.985)}to{opacity:1;transform:none}}
+.page.enter-f{animation:enterF .4s var(--ease) both}
+.page.enter-b{animation:enterB .4s var(--ease) both}
+@keyframes enterF{from{opacity:0;transform:translateX(-34px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes enterB{from{opacity:0;transform:translateX(34px) scale(.99)}to{opacity:1;transform:none}}
+html[dir="ltr"] .page.enter-f{animation-name:enterB}
+html[dir="ltr"] .page.enter-b{animation-name:enterF}
+.grid.slide-f{animation:enterF .34s var(--ease) both}
+.grid.slide-b{animation:enterB .34s var(--ease) both}
+.tile{transition:transform .22s var(--ease)}
+.tile:active{transform:scale(.965)}
+.day.work{box-shadow:0 14px 26px -12px rgba(47,191,143,.75)}
+.day{transition:background .2s,color .2s,transform .16s var(--ease),box-shadow .25s}
+.field input{transition:border-color .18s,background .18s,box-shadow .22s,transform .22s var(--ease)}
+.field input:focus{transform:scale(1.012)}
+.bar i{transition:transform .8s var(--ease)}
+.btn,.arrow,nav button{position:relative;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(0);
+  background:rgba(255,255,255,.35);animation:ripple .55s ease-out forwards}
+@keyframes ripple{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+nav{backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);
+  box-shadow:0 34px 56px -24px var(--shadow),inset 0 1px 0 rgba(255,255,255,.07)}
+nav button.active svg{animation:pop .38s var(--ease)}
+.burst-dot{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:60;
+  background:#e8b34b;box-shadow:0 0 10px rgba(232,179,75,.8)}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="splash-in">
+  <div class="splash-orbit"><i></i><div class="splash-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#f5f8f2" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-8M21 19H3"/></svg></div></div>
+  <div class="splash-name">حاسبة صافي اليوم</div>
+  <div class="splash-sub">ديونك · أيامك · صافيك</div>
+  <div class="splash-line"><i></i></div>
+</div></div>
 <div class="wrap">
 
   <header class="topbar">
@@ -240,10 +347,10 @@ html[data-theme="dark"] nav button.active{background:linear-gradient(155deg,#1d7
       <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-8M21 19H3"/></svg></span>
       <span><span class="t" data-i18n="title">حاسبة صافي اليوم</span><div class="s" data-i18n="brandSub">ديونك · أيامك · صافيك</div></span>
     </div>
-    <span class="ver-chip num" id="verChip">v1.0.5</span>
+    <span class="ver-chip num" id="verChip">v1.1.0</span>
   </header>
 
-  <section class="hero">
+  <section class="hero" id="hero"><div class="glow"></div><div class="orbit"><i></i></div>
     <div class="eyebrow" data-i18n="hDebtLbl">إجمالي الديون</div>
     <div class="total num"><span id="hDebt">0</span> <small data-i18n="egp">جنيه</small></div>
     <div class="hero-stats">
@@ -355,7 +462,7 @@ html[data-theme="dark"] nav button.active{background:linear-gradient(155deg,#1d7
           <div class="seg" id="segLang">
             <button data-v="ar">عربي</button><button data-v="en">English</button>
           </div></div>
-        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.0.5</span></div>
+        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.1.0</span></div>
         <button class="btn ghost" id="checkUpdate" data-i18n="checkUpdate">فحص التحديث</button>
         <div class="upd-msg" id="updateMsg" role="status"></div>
         <button class="btn danger" id="resetData" data-i18n="reset">تصفير البيانات</button>
@@ -370,6 +477,20 @@ html[data-theme="dark"] nav button.active{background:linear-gradient(155deg,#1d7
 <script>
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toLocaleString('en-US');
+
+/* أرقام متحركة — tween خفيف بـ rAF، transform/opacity بس في باقي الحركات */
+const motionOn=()=>!(S.settings&&S.settings.motion===false)&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setNum(id,val){
+  const el=$(id); if(!el)return;
+  const to=Math.round(val), from=el._v||0; el._v=to;
+  if(!motionOn()||from===to||document.hidden){el.textContent=fmt(to);return}
+  cancelAnimationFrame(el._raf);
+  const t0=performance.now(), dur=Math.min(650,280+Math.abs(to-from)*.12);
+  const step=t=>{const k=Math.min((t-t0)/dur,1), e=1-Math.pow(1-k,4);
+    el.textContent=fmt(from+(to-from)*e);
+    if(k<1)el._raf=requestAnimationFrame(step)};
+  el._raf=requestAnimationFrame(step);
+}
 const KEY='shift-net-v3';
 let S={debts:[],days:{},saved:{},income:'',fuel:'',food:'',km:'',other:'',settings:{theme:'dark',accent:'green',motion:true,lang:'ar'}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
@@ -393,8 +514,14 @@ function renderNav(){
    `<button data-tab="${id}" class="${i===cur?'active':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${path}</svg>${label[li]}</button>`).join('');
 }
 function go(i){
-  cur=Math.max(0,Math.min(TABS.length-1,i));
-  document.querySelectorAll('.page').forEach((p,j)=>p.classList.toggle('active',j===cur));
+  const next=Math.max(0,Math.min(TABS.length-1,i));
+  const dir=next>cur?'enter-f':next<cur?'enter-b':'';
+  cur=next;
+  document.querySelectorAll('.page').forEach((p,j)=>{
+    p.classList.toggle('active',j===cur);
+    p.classList.remove('enter-f','enter-b');
+    if(j===cur&&dir){void p.offsetWidth;p.classList.add(dir)}
+  });
   document.querySelectorAll('#nav button').forEach((b,j)=>b.classList.toggle('active',j===cur));
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -442,8 +569,8 @@ $('grid').addEventListener('click',e=>{
   const nb=document.querySelector(`[data-k="${k}"]`);
   if(nb)nb.classList.add('pop');
 });
-$('prevM').onclick=()=>{view.setMonth(view.getMonth()-1);renderCal()};
-$('nextM').onclick=()=>{view.setMonth(view.getMonth()+1);renderCal()};
+$('prevM').onclick=()=>{view.setMonth(view.getMonth()-1);renderCal();slideGrid('slide-b')};
+$('nextM').onclick=()=>{view.setMonth(view.getMonth()+1);renderCal();slideGrid('slide-f')};
 
 /* Debts */
 function renderDebts(){
@@ -492,24 +619,24 @@ function calc(){
   const grossTarget=netTarget+expenses();
   const net=dayNet(), diff=net-netTarget;
 
-  $('hDebt').textContent=fmt(debt);
-  $('hNet').textContent=fmt(netTarget);
-  $('hGross').textContent=fmt(grossTarget);
-  $('incomeGoal').textContent=fmt(grossTarget);
+  setNum('hDebt',debt);
+  setNum('hNet',netTarget);
+  setNum('hGross',grossTarget);
+  setNum('incomeGoal',grossTarget);
   $('incomeBar').style.transform=`scaleX(${grossTarget?Math.min(num('income')/grossTarget,1):0})`;
-  $('oil').textContent=fmt(oil());
-  $('expTotal').textContent=fmt(expenses());
-  $('debtTotal').textContent=fmt(debt);
-  $('gDebt').textContent=fmt(debt);
-  $('gSaved').textContent=fmt(savedTotal);
-  $('gLeft').textContent=fmt(left);
-  $('gDays').textContent=fmt(workDays);
-  $('gNet').textContent=fmt(netTarget);
+  setNum('oil',oil());
+  setNum('expTotal',expenses());
+  setNum('debtTotal',debt);
+  setNum('gDebt',debt);
+  setNum('gSaved',savedTotal);
+  setNum('gLeft',left);
+  setNum('gDays',workDays);
+  setNum('gNet',netTarget);
   $('goalBar').style.transform=`scaleX(${debt?Math.min(savedTotal/debt,1):0})`;
-  $('sNet').textContent=fmt(net);
-  $('sIncome').textContent=fmt(num('income'));
-  $('sExp').textContent=fmt(expenses());
-  $('sGoal').textContent=fmt(netTarget);
+  setNum('sNet',net);
+  setNum('sIncome',num('income'));
+  setNum('sExp',expenses());
+  setNum('sGoal',netTarget);
   const d=$('sDiff');
   d.textContent=netTarget?`${diff>=0?'+':'−'}${fmt(Math.abs(diff))} ${lang()==='en'?'EGP vs goal':'جنيه عن الهدف'}`:'';
   d.className='diff num '+(diff>=0?'good':'bad');
@@ -583,12 +710,71 @@ $('resetData').onclick=()=>{
   setTimeout(()=>b.textContent=I18N[lang()].reset,1400);
 };
 applySettings(); applyLang();
+
+/* ── لمسات تفاعلية + واجهة الدخول ── */
+(function(){
+  const splash=$('splash');
+  const finish=()=>{document.body.classList.add('ready');
+    if(splash&&!splash.classList.contains('done')){splash.classList.add('done');
+      setTimeout(()=>splash.remove(),650)}};
+  if(splash)splash.addEventListener('pointerdown',finish);
+  setTimeout(finish, motionOn()?1350:120);
+
+  /* Hero: توهج يتبع اللمس + ميل خفيف */
+  const hero=$('hero'); let raf=null;
+  if(hero&&motionOn()){
+    hero.addEventListener('pointermove',e=>{
+      if(raf)return;
+      raf=requestAnimationFrame(()=>{raf=null;
+        const r=hero.getBoundingClientRect();
+        const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+        hero.style.setProperty('--mx',(x*100)+'%');
+        hero.style.setProperty('--my',(y*100)+'%');
+        hero.style.transform=`perspective(900px) rotateX(${(0.5-y)*3.2}deg) rotateY(${(x-0.5)*3.2}deg)`;
+      });
+    },{passive:true});
+    const reset=()=>{hero.style.transform=''};
+    hero.addEventListener('pointerleave',reset);
+    hero.addEventListener('pointerup',()=>setTimeout(reset,180));
+  }
+
+  /* Ripple على الأزرار */
+  document.addEventListener('pointerdown',e=>{
+    if(!motionOn())return;
+    const b=e.target.closest('.btn,.arrow,nav button,.seg button');
+    if(!b)return;
+    const r=b.getBoundingClientRect(), d=Math.max(r.width,r.height)*2.1;
+    const s=document.createElement('span'); s.className='ripple';
+    s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left}px;top:${e.clientY-r.top}px`;
+    b.appendChild(s); setTimeout(()=>s.remove(),600);
+  },{passive:true});
+
+  /* انفجار ذهبي صغير عند حفظ اليوم */
+  const saveBtn=$('saveDay');
+  if(saveBtn)saveBtn.addEventListener('click',()=>{
+    if(!motionOn())return;
+    const r=saveBtn.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+    for(let i=0;i<14;i++){
+      const d=document.createElement('span'); d.className='burst-dot';
+      d.style.left=cx+'px'; d.style.top=cy+'px';
+      if(i%3===0)d.style.background='#2fbf8f';
+      document.body.appendChild(d);
+      const a=(i/14)*Math.PI*2, dist=54+Math.random()*46;
+      d.animate([
+        {transform:'translate(-50%,-50%) scale(1)',opacity:1},
+        {transform:`translate(${Math.cos(a)*dist-3}px,${Math.sin(a)*dist-26}px) scale(.2)`,opacity:0}
+      ],{duration:640+Math.random()*220,easing:'cubic-bezier(.22,.9,.28,1)'}).onfinish=()=>d.remove();
+    }
+    if(navigator.vibrate)navigator.vibrate(12);
+  });
+})();
+
 </script>
 
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.0.6';
+const APP_VERSION='1.1.0';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};
