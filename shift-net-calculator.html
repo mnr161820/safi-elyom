@@ -945,13 +945,14 @@ function normalizeState(raw){
         const n=parseFloat(v[f]);
         e[f]=(Number.isFinite(n)&&n>0)?Math.min(Math.round(n*100)/100,1e12):0;
       });
+      e.expensesSaved=v.expensesSaved===true||['fuel','food','km','other'].some(f=>e[f]>0);
       base.entries[k]=e;
     });
   }
   ['income','fuel','food','km','other'].forEach(k=>{
     const v=(typeof raw[k]==='string'||typeof raw[k]==='number')?String(raw[k]).trim().slice(0,32):'';
     const n=parseFloat(v);
-    base[k]=(v!==''&&Number.isFinite(n)&&n>0)?v:'';
+    base[k]=(v!==''&&Number.isFinite(n)&&n>=0)?v:'';
   });
   if(typeof raw.inputDay==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(raw.inputDay))base.inputDay=raw.inputDay;
   const st=(raw.settings&&typeof raw.settings==='object'&&!Array.isArray(raw.settings))?raw.settings:{};
@@ -1148,11 +1149,30 @@ function commitToday(){
 }
 function syncInputsFromToday(){
   const e=todayEntry();
-  if(e){['income','fuel','food','km','other'].forEach(id=>{$(id).value=e[id]||(id==='income'?'0':'');S[id]=e[id]?String(e[id]):(id==='income'?'0':'')});S.inputDay=todayKey()}
+  if(e){
+    $('income').value=String(+e.income||0); S.income=String(+e.income||0);
+    ['fuel','food','km','other'].forEach(id=>{
+      const show=e.expensesSaved||(+e[id]||0)>0;
+      $(id).value=show?String(+e[id]||0):'';
+      S[id]=show?String(+e[id]||0):'';
+    });
+    S.inputDay=todayKey();
+  }
   else if(S.inputDay!==todayKey()){
     ['income','fuel','food','km','other'].forEach(id=>{$(id).value='';S[id]=''});
     S.inputDay=todayKey();
   }
+}
+const EXPENSE_FIELDS=['fuel','food','km','other'];
+function enteredExpenses(){
+  const out={};
+  EXPENSE_FIELDS.forEach(id=>out[id]=Math.round(num(id)*100)/100);
+  return out;
+}
+function expensesChanged(e){
+  if(!e||!e.expensesSaved)return false;
+  const entered=enteredExpenses();
+  return EXPENSE_FIELDS.some(id=>Math.abs(entered[id]-(+e[id]||0))>0.004);
 }
 function pulseBtn(b){if(motionOn()){b.classList.remove('saved-pulse');void b.offsetWidth;b.classList.add('saved-pulse')}}
 function flashBtn(b,key){b.textContent=lang()==='en'?'Saved ✓':'اتحفظ ✓';
@@ -1171,7 +1191,7 @@ $('saveIncome').onclick=()=>{
   }
   if(entered===null){$('incomeStatus').textContent=lang()==='en'?'Enter today income first':'دخل إجمالي اليوم الأول';return}
   const wasEdit=!!cur, k=todayKey();
-  const e=S.entries[k]||(S.entries[k]={income:0,fuel:0,food:0,km:0,other:0});
+  const e=S.entries[k]||(S.entries[k]={income:0,fuel:0,food:0,km:0,other:0,expensesSaved:false});
   e.income=entered;
   $('income').value=String(entered); S.income=String(entered); S.inputDay=k;
   S.days[k]='work';
@@ -1181,14 +1201,29 @@ $('saveIncome').onclick=()=>{
   setTimeout(renderSaveStatus,1400);
 };
 $('saveExpenses').onclick=()=>{
-  const cur=todayEntry();
+  const btn=$('saveExpenses'), cur=todayEntry();
   if(!cur){$('expStatus').textContent=lang()==='en'?'Save today income first':'احفظ دخل النهاردة الأول';return}
-  if(expenses()<=0){$('expStatus').textContent=lang()==='en'?'Enter an expense first':'دخل مصروف الأول';return}
-  const k=todayKey();
-  const e=S.entries[k]||(S.entries[k]={income:0,fuel:0,food:0,km:0,other:0});
-  ['fuel','food','km','other'].forEach(id=>e[id]=Math.round(num(id)*100)/100);
+  const entered=enteredExpenses();
+  /* لو المصاريف محفوظة والأرقام زي ما هي، الزر بيفتح التعديل بدل إعادة الحفظ.
+     الصفر استثناء: قيمة صحيحة للحفظ والتعديل حتى لو هو المحفوظ أو أول حفظ. */
+  if(cur.expensesSaved&&expenses()!==0&&!expensesChanged(cur)){
+    $('expStatus').textContent=lang()==='en'
+      ?'Change the expense amounts above, then tap Save edit'
+      :'عدّل أرقام المصاريف اللي فوق، وبعدين دوس حفظ التعديل';
+    $('fuel').focus(); $('fuel').select();
+    return;
+  }
+  const wasEdit=!!cur.expensesSaved, k=todayKey();
+  const e=S.entries[k];
+  EXPENSE_FIELDS.forEach(id=>{
+    e[id]=entered[id];
+    $(id).value=String(entered[id]); S[id]=String(entered[id]);
+  });
+  e.expensesSaved=true; S.inputDay=k;
   commitToday(); save(); renderCal(); calc();
-  pulseBtn($('saveExpenses')); flashBtn($('saveExpenses'),'saveExpenses');
+  pulseBtn(btn);
+  btn.textContent=lang()==='en'?(wasEdit?'Edited ✓':'Saved ✓'):(wasEdit?'اتعدل ✓':'اتحفظ ✓');
+  setTimeout(renderSaveStatus,1400);
 };
 syncInputsFromToday();
 
@@ -1247,9 +1282,13 @@ function renderSaveStatus(){
     btn.textContent=ar?'حفظ الدخل':'Save income';
     $('incomeStatus').textContent=ar?'لسه ما حفظتش دخل النهاردة':'Today income not saved yet';
   }
-  const hasExp=e&&entryExp(e)>0;
-  $('expStatus').innerHTML=hasExp
-    ?`${ar?'مصاريف النهاردة مضافة':'Today expenses added'}: <b class="num">${fmt(entryExp(e))} ${I18N[lang()].egp}</b> · ${ar?'الصافي':'net'} <b class="num">${fmt((+e.income||0)-entryExp(e))} ${I18N[lang()].egp}</b>`
+  const expBtn=$('saveExpenses'), savedExp=!!(e&&e.expensesSaved), expChanged=expensesChanged(e);
+  expBtn.dataset.mode=savedExp?(expChanged?'save-edit':'edit'):'save';
+  expBtn.textContent=savedExp
+    ?(expChanged?(ar?'حفظ التعديل':'Save edit'):(ar?'تعديل المصاريف':'Edit expenses'))
+    :(ar?'إضافة مصاريف اليوم':'Add today expenses');
+  $('expStatus').innerHTML=savedExp
+    ?`${ar?'مصاريف النهاردة محفوظة':'Today expenses saved'}: <b class="num">${fmt(entryExp(e))} ${I18N[lang()].egp}</b> · ${ar?'الصافي':'net'} <b class="num">${fmt((+e.income||0)-entryExp(e))} ${I18N[lang()].egp}</b> · ${expChanged?(ar?'دوس حفظ التعديل عشان الأرقام الجديدة تتسجل':'tap Save edit to record the new amounts'):(ar?'تقدر تعدلها لو غلط':'you can edit them if they are wrong')}`
     :(ar?'المصاريف لسه ما اتضافتش لليوم':'Expenses not added to today yet');
 }
 
@@ -2024,7 +2063,7 @@ initFirebase();
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.4.6';
+const APP_VERSION='1.4.7';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};
