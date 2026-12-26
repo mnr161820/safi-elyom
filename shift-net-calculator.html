@@ -71,7 +71,6 @@ button,input{font:inherit;color:inherit}
 @keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes pop{0%{transform:scale(.88)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
 @keyframes navRise{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ── Top bar ─────────────────────────────── */
 .topbar{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 24px;animation:rise .45s var(--ease) both}
@@ -453,7 +452,7 @@ body.ready .topbar{animation:rise .5s var(--glide) both}
       <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-8M21 19H3"/></svg></span>
       <span><span class="t" data-i18n="title">حاسبة صافي اليوم</span><div class="s" data-i18n="brandSub">ديونك · أيامك · صافيك</div></span>
     </div>
-    <span class="ver-chip num" id="verChip">v1.2.0</span>
+    <span class="ver-chip num" id="verChip">v1.2.1</span>
   </header>
 
   <section class="hero" id="hero"><div class="glow"></div><div class="orbit"><i></i></div>
@@ -562,13 +561,11 @@ body.ready .topbar{animation:rise .5s var(--glide) both}
             <button class="swatch" data-v="violet" style="background:#6941c6" aria-label="بنفسجي"></button>
             <button class="swatch" data-v="amber" style="background:#dc6803" aria-label="برتقالي"></button>
           </div></div>
-        <div class="set-row"><span class="k" data-i18n="motion">الموشن</span>
-          <button class="toggle on" id="tglMotion" aria-label="الموشن"><i></i></button></div>
         <div class="set-row"><span class="k" data-i18n="lang">اللغة</span>
           <div class="seg" id="segLang">
             <button data-v="ar">عربي</button><button data-v="en">English</button>
           </div></div>
-        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.2.0</span></div>
+        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.2.1</span></div>
         <button class="btn ghost" id="checkUpdate" data-i18n="checkUpdate">فحص التحديث</button>
         <div class="upd-msg" id="updateMsg" role="status"></div>
         <button class="btn danger" id="resetData" data-i18n="reset">تصفير البيانات</button>
@@ -585,7 +582,7 @@ const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 
 /* أرقام متحركة — tween خفيف بـ rAF، transform/opacity بس في باقي الحركات */
-const motionOn=()=>!(S.settings&&S.settings.motion===false)&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionOn=()=>true; /* الموشن شغال دايمًا — مفيش زرار إيقاف */
 function setNum(id,val){
   const el=$(id); if(!el)return;
   const to=Math.round(val), from=el._v||0; el._v=to;
@@ -813,10 +810,8 @@ function applySettings(){
   const bg=st.theme==='dark'?'#0a100d':'#eef2ec';
   document.getElementById('themeColor').content=bg;
   h.style.background=bg;
-  h.classList.toggle('no-motion',!st.motion);
   document.querySelectorAll('#segTheme button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.theme));
   document.querySelectorAll('#swatches .swatch').forEach(b=>b.classList.toggle('on',b.dataset.v===st.accent));
-  $('tglMotion').classList.toggle('on',!!st.motion);
 }
 $('segTheme').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b)return;
@@ -826,7 +821,6 @@ $('swatches').addEventListener('click',e=>{
   const b=e.target.closest('.swatch'); if(!b)return;
   S.settings.accent=b.dataset.v; save(); applySettings();
 });
-$('tglMotion').onclick=()=>{S.settings.motion=!S.settings.motion;save();applySettings()};
 let resetArmed=false,resetTimer=null;
 $('resetData').onclick=()=>{
   const b=$('resetData');
@@ -927,7 +921,7 @@ applySettings(); settingsInit=true; applyLang();
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.2.0';
+const APP_VERSION='1.2.1';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};
