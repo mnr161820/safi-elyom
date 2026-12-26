@@ -822,7 +822,7 @@ html[data-theme="dark"] .day-status .sw.off{background:#16263f;box-shadow:inset 
           <div class="seg" id="segLang">
             <button data-v="ar">عربي</button><button data-v="en">English</button>
           </div></div>
-        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.4.4</span></div>
+        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.4.5</span></div>
         <button class="btn ghost" id="checkUpdate" data-i18n="checkUpdate">فحص التحديث</button>
         <div class="upd-msg" id="updateMsg" role="status"></div>
         <button class="btn danger" id="resetData" data-i18n="reset">تصفير البيانات</button>
@@ -1160,18 +1160,20 @@ function flashBtn(b,key){b.textContent=lang()==='en'?'Saved ✓':'اتحفظ ✓
 $('saveIncome').onclick=()=>{
   const btn=$('saveIncome'), cur=todayEntry();
   const entered=enteredIncome();
-  /* لو الدخل محفوظ والرقم زي ما هو، الزر بيفتح التعديل بدل ما يعيد الحفظ */
-  if(cur&&(entered===null||Math.abs(entered-(+cur.income||0))<=0.004)){
+  /* لو الدخل محفوظ والرقم زي ما هو، الزر بيفتح التعديل بدل ما يعيد الحفظ.
+     الصفر استثناء: قيمة صحيحة للحفظ والتعديل حتى لو هو المحفوظ أو أول حفظ. */
+  if(cur&&entered!==0&&(entered===null||Math.abs(entered-(+cur.income||0))<=0.004)){
     $('incomeStatus').textContent=lang()==='en'
       ?'Change the amount above, then tap Save edit'
       :'عدّل الرقم اللي فوق، وبعدين دوس حفظ التعديل';
     $('income').focus(); $('income').select();
     return;
   }
-  if(entered===null||(!cur&&entered<=0)){$('incomeStatus').textContent=lang()==='en'?'Enter today income first':'دخل إجمالي اليوم الأول';return}
+  if(entered===null){$('incomeStatus').textContent=lang()==='en'?'Enter today income first':'دخل إجمالي اليوم الأول';return}
   const wasEdit=!!cur, k=todayKey();
   const e=S.entries[k]||(S.entries[k]={income:0,fuel:0,food:0,km:0,other:0});
   e.income=entered;
+  $('income').value=String(entered); S.income=String(entered); S.inputDay=k;
   S.days[k]='work';
   commitToday(); save(); renderCal(); calc();
   pulseBtn(btn);
@@ -2028,7 +2030,7 @@ initFirebase();
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.4.4';
+const APP_VERSION='1.4.5';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};
