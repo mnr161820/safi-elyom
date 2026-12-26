@@ -822,7 +822,7 @@ html[data-theme="dark"] .day-status .sw.off{background:#16263f;box-shadow:inset 
           <div class="seg" id="segLang">
             <button data-v="ar">عربي</button><button data-v="en">English</button>
           </div></div>
-        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.4.2</span></div>
+        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.4.3</span></div>
         <button class="btn ghost" id="checkUpdate" data-i18n="checkUpdate">فحص التحديث</button>
         <div class="upd-msg" id="updateMsg" role="status"></div>
         <button class="btn danger" id="resetData" data-i18n="reset">تصفير البيانات</button>
@@ -975,6 +975,17 @@ function stateIsEmpty(state){
 const KEY='shift-net-v3';
 let S=normalizeState(null);
 try{S=normalizeState(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}
+/* خصوصية: لو الحالة المحلية مربوطة بحساب، ما نعرضهاش كضيف قبل ما
+   خدمة الحساب تأكد إن صاحب الحساب نفسه هو اللي داخل. الإعدادات بس
+   تفضل عشان المظهر/اللغة، والبيانات ترجع من مكانها بعد التأكيد. */
+try{
+  const _meta=JSON.parse(localStorage.getItem('shift-net-sync-v1')||'{}');
+  if(_meta&&_meta.ownerUid){
+    const _settings=S.settings;
+    S=normalizeState(null); S.settings=_settings;
+    window.__safiStripped=true;
+  }
+}catch(e){}
 const save=(source='local')=>{
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   window.dispatchEvent(new CustomEvent('safi:state-saved',{detail:{source}}));
@@ -1463,7 +1474,7 @@ ar:{kicker:'حسابك على كل أجهزتك',title:'أهلًا بيك',sub:'
 setup:'<b>إعداد Firebase لسه ما اكتملش.</b> الحساب والمزامنة مش مفعّلين لحد ما يتحط إعداد المشروع الحقيقي. تقدر تكمل كضيف وبياناتك تفضل على الجهاز ده.',
 signIn:'تسجيل الدخول',signUp:'حساب جديد',create:'إنشاء الحساب',name:'الاسم',namePh:'اسمك',email:'الإيميل',password:'كلمة السر',
 google:'المتابعة بجوجل',forgot:'نسيت كلمة السر؟',guest:'أكمل كضيف',signOut:'تسجيل الخروج',account:'الحساب',
-guestName:'وضع الضيف',guestSub:'بياناتك على الجهاز ده بس',openAccount:'تسجيل الدخول / إنشاء حساب',
+guestName:'وضع الضيف',guestSub:'بيانات الضيف على الجهاز ده بس، منفصلة عن حسابك',openAccount:'تسجيل الدخول / إنشاء حساب',
 local:'محلي',setupPending:'الإعداد ناقص',connecting:'بيتصل…',syncing:'بيزامن…',synced:'متزامن',offline:'هيتزامن لما النت يرجع',
 conflict:'تعارض',syncError:'المزامنة وقفت',signedSub:'بياناتك بتتزامن على حسابك',close:'إغلاق',
 conflictTitle:'في نسختين مختلفتين',conflictText:'بيانات الجهاز ده مختلفة عن بيانات الحساب. اختار النسخة اللي تكمل، والتانية هتتبدل.',
@@ -1471,7 +1482,7 @@ cloud:'بيانات الحساب',device:'بيانات الجهاز',startEmpty:
 conflictEmptyTitle:'بيانات الجهاز مش مربوطة بالحساب ده',conflictEmptyText:'الحساب ده لسه ما عندوش بيانات، والجهاز عليه بيانات. انقلها للحساب ولا تبدأ فاضي؟',
 needEmail:'اكتب الإيميل الأول.',badEmail:'الإيميل شكله مش مظبوط.',shortPass:'كلمة السر لازم تكون 6 حروف على الأقل.',
 working:'لحظة…',welcome:'تمام، سجلت دخولك.',created:'اتعمل الحساب وسجلت دخولك.',verify:'بعتنا إيميل تأكيد، راجع بريدك.',
-resetSent:'بعتنا لينك تغيير كلمة السر على إيميلك.',signedOut:'سجلت خروجك. بياناتك المحلية لسه على الجهاز.',
+resetSent:'بعتنا لينك تغيير كلمة السر على إيميلك.',signedOut:'سجلت خروجك. بيانات حسابك محفوظة ومش هتظهر في وضع الضيف.',
 loadError:'مش قادر يوصل لخدمة الحساب دلوقتي. تقدر تكمل كضيف وتحاول تاني.',
 errors:{'auth/invalid-credential':'الإيميل أو كلمة السر غلط.','auth/user-not-found':'مفيش حساب بالإيميل ده.',
 'auth/wrong-password':'كلمة السر غلط.','auth/email-already-in-use':'الإيميل ده عنده حساب، سجّل دخول.',
@@ -1483,7 +1494,7 @@ en:{kicker:'Your account on every device',title:'Welcome',sub:'Sign in so your d
 setup:'<b>Firebase setup is incomplete.</b> Accounts and sync stay off until the real project config is added. You can continue as a guest with data on this device.',
 signIn:'Sign in',signUp:'New account',create:'Create account',name:'Name',namePh:'Your name',email:'Email',password:'Password',
 google:'Continue with Google',forgot:'Forgot password?',guest:'Continue as guest',signOut:'Sign out',account:'Account',
-guestName:'Guest mode',guestSub:'Your data stays on this device',openAccount:'Sign in / create account',
+guestName:'Guest mode',guestSub:'Guest data stays on this device, separate from your account',openAccount:'Sign in / create account',
 local:'Local',setupPending:'Setup pending',connecting:'Connecting…',syncing:'Syncing…',synced:'Synced',offline:'Will sync when online',
 conflict:'Conflict',syncError:'Sync stopped',signedSub:'Your data syncs to your account',close:'Close',
 conflictTitle:'Two different versions',conflictText:'This device differs from your account. Choose the version to keep; the other will be replaced.',
@@ -1491,7 +1502,7 @@ cloud:'Account data',device:'Device data',startEmpty:'Start empty',useDevice:'Us
 conflictEmptyTitle:'Device data is not linked to this account',conflictEmptyText:'This account has no data yet, but this device does. Move it to the account or start empty?',
 needEmail:'Enter your email first.',badEmail:'That email does not look valid.',shortPass:'Password must be at least 6 characters.',
 working:'One moment…',welcome:'You are signed in.',created:'Account created and signed in.',verify:'We sent a verification email.',
-resetSent:'We sent a password reset link to your email.',signedOut:'Signed out. Local data remains on this device.',
+resetSent:'We sent a password reset link to your email.',signedOut:'Signed out. Your account data is saved and will not show in guest mode.',
 loadError:'Cannot reach the account service now. Continue as guest and try again.',
 errors:{'auth/invalid-credential':'Email or password is incorrect.','auth/user-not-found':'No account uses that email.',
 'auth/wrong-password':'Incorrect password.','auth/email-already-in-use':'That email already has an account. Sign in.',
@@ -1516,6 +1527,74 @@ if(!meta.baselines||typeof meta.baselines!=='object')meta.baselines={};
 if(!meta.lastSyncAt||typeof meta.lastSyncAt!=='object')meta.lastSyncAt={};
 const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta))}catch(e){}};
 saveMeta();
+
+/* عزل الخصوصية: حالة الضيف وحالة كل حساب في أماكن منفصلة،
+   والحالة النشطة بس هي اللي بتتعرض. بيانات الحساب ما تتسربش للضيف. */
+const KEY='shift-net-v3';
+const GUEST_KEY='shift-net-v3-guest';
+const userKey=uid=>'shift-net-v3-user-'+uid;
+function loadSlot(key){
+  try{
+    const raw=JSON.parse(localStorage.getItem(key)||'null');
+    return raw?window.SafiApp.normalizeState(raw):null;
+  }catch(e){return null}
+}
+function saveSlot(key,state){
+  try{localStorage.setItem(key,JSON.stringify(window.SafiApp.normalizeState(state)))}catch(e){}
+}
+function rawActiveState(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(KEY)||'null');
+    return raw?window.SafiApp.normalizeState(raw):null;
+  }catch(e){return null}
+}
+function emptyWithSettings(){
+  const e=window.SafiApp.emptyState();
+  e.settings=localState().settings;
+  return e;
+}
+function activateState(state,ownerUid){
+  applyingRemote=true;
+  try{window.SafiApp.applyRemoteState(state)}finally{applyingRemote=false}
+  meta.ownerUid=ownerUid||'';
+  saveMeta();
+  saveSlot(ownerUid?userKey(ownerUid):GUEST_KEY,localState());
+}
+/* الدخول كضيف: بيانات الحساب تتشال من العرض وتتحفظ في مكانها،
+   والضيف يبدأ من بياناته هو بس (فاضي لو أول مرة). */
+function isolateGuest(){
+  if(currentUser)return;
+  const owner=meta.ownerUid;
+  if(owner){
+    const stash=window.__safiStripped?rawActiveState():localState();
+    if(stash)saveSlot(userKey(owner),stash);
+    window.__safiStripped=false;
+    activateState(loadSlot(GUEST_KEY)||emptyWithSettings(),'');
+  }else{
+    if(!window.__safiStripped)saveSlot(GUEST_KEY,localState());
+    window.__safiStripped=false;
+  }
+  meta.guestChoice=true;saveMeta();
+}
+/* تسجيل الدخول: حالة الضيف/حساب تاني تتحفظ في مكانها،
+   ويتعرض كاش الحساب ده بس قبل ما المزامنة تجيب نسخة السحابة. */
+function prepareAccount(user){
+  if(meta.ownerUid===user.uid){
+    if(window.__safiStripped){
+      const cached=loadSlot(userKey(user.uid))||rawActiveState();
+      window.__safiStripped=false;
+      if(cached)activateState(cached,user.uid);
+      else{meta.ownerUid=user.uid;saveMeta()}
+    }
+    return;
+  }
+  const prevOwner=meta.ownerUid;
+  const stash=window.__safiStripped?rawActiveState():localState();
+  if(prevOwner){if(stash)saveSlot(userKey(prevOwner),stash)}
+  else saveSlot(GUEST_KEY,localState());
+  window.__safiStripped=false;
+  activateState(loadSlot(userKey(user.uid))||emptyWithSettings(),user.uid);
+}
 
 let mode='in',busy=false,fb=null,auth=null,db=null,currentUser=null,authKnown=false;
 let docRef=null,unsubscribe=null,syncReady=false,applyingRemote=false,localEditedDuringInit=false;
@@ -1668,6 +1747,7 @@ function applyRemote(remote){
   const hash=hashState(state);
   applyingRemote=true;
   try{window.SafiApp.applyRemoteState(state)}finally{applyingRemote=false}
+  if(currentUser)saveSlot(userKey(currentUser.uid),localState());
   markSynced(hash);
 }
 async function uploadLocal(force){
@@ -1767,7 +1847,7 @@ async function startSync(user){
 }
 async function initFirebase(){
   if(!configured){
-    authKnown=true;setStatus('setup');setBusy(false);renderText();
+    authKnown=true;isolateGuest();setStatus('setup');setBusy(false);renderText();
     setTimeout(maybeShowFirstRun,1500);
     return;
   }
@@ -1792,16 +1872,17 @@ async function initFirebase(){
       authKnown=true;currentUser=user||null;setBusy(false);renderAccount();
       if(user){
         meta.guestChoice=false;saveMeta();
+        prepareAccount(user);
         if(els.gate.classList.contains('open')&&!pendingRemote)closeGate();
         startSync(user);
       }else{
-        stopSync();setStatus('local');renderAccount();
+        stopSync();isolateGuest();setStatus('local');renderAccount();
         setTimeout(maybeShowFirstRun,250);
       }
     });
     setTimeout(maybeShowFirstRun,1500);
   }catch(err){
-    authKnown=true;setBusy(false);setStatus('error');setMsg(t().loadError,'bad');
+    authKnown=true;isolateGuest();setBusy(false);setStatus('error');setMsg(t().loadError,'bad');
     setTimeout(maybeShowFirstRun,1500);
   }
 }
@@ -1811,10 +1892,10 @@ els.tabUp.onclick=()=>setMode('up');
 els.accountBtn.onclick=openGate;
 els.accountChip.onclick=openGate;
 els.close.onclick=()=>{
-  if(!currentUser){meta.guestChoice=true;saveMeta()}
+  if(!currentUser)isolateGuest();
   closeGate();
 };
-els.guest.onclick=()=>{meta.guestChoice=true;saveMeta();closeGate()};
+els.guest.onclick=()=>{isolateGuest();closeGate()};
 els.gate.addEventListener('click',e=>{if(e.target===els.gate)els.close.onclick()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&els.gate.classList.contains('open'))els.close.onclick()});
 els.form.addEventListener('submit',async e=>{
@@ -1891,6 +1972,8 @@ els.conflictDevice.onclick=async()=>{
 };
 addEventListener('safi:state-saved',e=>{
   if(applyingRemote||(e.detail&&e.detail.source==='remote'))return;
+  if(!window.__safiStripped)
+    saveSlot(meta.ownerUid?userKey(meta.ownerUid):GUEST_KEY,localState());
   if(!currentUser)return;
   if(!syncReady){localEditedDuringInit=true;setStatus('connecting');return}
   if(pendingRemote){setStatus('conflict');return}
@@ -1917,7 +2000,7 @@ initFirebase();
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.4.2';
+const APP_VERSION='1.4.3';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};
