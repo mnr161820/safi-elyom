@@ -9,8 +9,8 @@
   "id": "./shift-net-calculator.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f6f7f9",
-  "theme_color": "#f6f7f9",
+  "background_color": "#0a100d",
+  "theme_color": "#0a100d",
   "categories": [
     "finance",
     "productivity"
