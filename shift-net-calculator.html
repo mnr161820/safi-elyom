@@ -822,7 +822,7 @@ html[data-theme="dark"] .day-status .sw.off{background:#16263f;box-shadow:inset 
           <div class="seg" id="segLang">
             <button data-v="ar">عربي</button><button data-v="en">English</button>
           </div></div>
-        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.4.3</span></div>
+        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.4.4</span></div>
         <button class="btn ghost" id="checkUpdate" data-i18n="checkUpdate">فحص التحديث</button>
         <div class="upd-msg" id="updateMsg" role="status"></div>
         <button class="btn danger" id="resetData" data-i18n="reset">تصفير البيانات</button>
@@ -1136,13 +1136,19 @@ $('addDebt').onclick=()=>{S.debts.push({name:'',amt:0});save();renderDebts();
 const todayKey=()=>keyOf(now.getFullYear(),now.getMonth(),now.getDate());
 const entryExp=e=>e?Math.round((+e.fuel||0)+(+e.food||0)+(+e.other||0)+((+e.km||0)*240/750)):0;
 function todayEntry(){return S.entries[todayKey()]||null}
+/* الصفر تعديل صالح للدخل المحفوظ، وبيتفرق عن الخانة الفاضية */
+function enteredIncome(){
+  const raw=$('income').value.trim(); if(raw==='')return null;
+  const v=parseFloat(raw);
+  return Number.isFinite(v)?Math.max(0,Math.round(v*100)/100):null;
+}
 function commitToday(){
   const k=todayKey(), e=S.entries[k];
   if(e)S.saved[k]=Math.round((+e.income||0)-entryExp(e));
 }
 function syncInputsFromToday(){
   const e=todayEntry();
-  if(e){['income','fuel','food','km','other'].forEach(id=>{$(id).value=e[id]||'';S[id]=e[id]?String(e[id]):''});S.inputDay=todayKey()}
+  if(e){['income','fuel','food','km','other'].forEach(id=>{$(id).value=e[id]||(id==='income'?'0':'');S[id]=e[id]?String(e[id]):(id==='income'?'0':'')});S.inputDay=todayKey()}
   else if(S.inputDay!==todayKey()){
     ['income','fuel','food','km','other'].forEach(id=>{$(id).value='';S[id]=''});
     S.inputDay=todayKey();
@@ -1152,17 +1158,29 @@ function pulseBtn(b){if(motionOn()){b.classList.remove('saved-pulse');void b.off
 function flashBtn(b,key){b.textContent=lang()==='en'?'Saved ✓':'اتحفظ ✓';
   setTimeout(()=>b.textContent=I18N[lang()][key],1400)}
 $('saveIncome').onclick=()=>{
-  if(num('income')<=0){$('incomeStatus').textContent=lang()==='en'?'Enter today income first':'دخل إجمالي اليوم الأول';return}
-  const k=todayKey();
+  const btn=$('saveIncome'), cur=todayEntry();
+  const entered=enteredIncome();
+  /* لو الدخل محفوظ والرقم زي ما هو، الزر بيفتح التعديل بدل ما يعيد الحفظ */
+  if(cur&&(entered===null||Math.abs(entered-(+cur.income||0))<=0.004)){
+    $('incomeStatus').textContent=lang()==='en'
+      ?'Change the amount above, then tap Save edit'
+      :'عدّل الرقم اللي فوق، وبعدين دوس حفظ التعديل';
+    $('income').focus(); $('income').select();
+    return;
+  }
+  if(entered===null||(!cur&&entered<=0)){$('incomeStatus').textContent=lang()==='en'?'Enter today income first':'دخل إجمالي اليوم الأول';return}
+  const wasEdit=!!cur, k=todayKey();
   const e=S.entries[k]||(S.entries[k]={income:0,fuel:0,food:0,km:0,other:0});
-  e.income=Math.round(num('income')*100)/100;
+  e.income=entered;
   S.days[k]='work';
   commitToday(); save(); renderCal(); calc();
-  pulseBtn($('saveIncome')); flashBtn($('saveIncome'),'saveIncome');
+  pulseBtn(btn);
+  btn.textContent=lang()==='en'?(wasEdit?'Edited ✓':'Saved ✓'):(wasEdit?'اتعدل ✓':'اتحفظ ✓');
+  setTimeout(renderSaveStatus,1400);
 };
 $('saveExpenses').onclick=()=>{
   const cur=todayEntry();
-  if(!cur||!(+cur.income>0)){$('expStatus').textContent=lang()==='en'?'Save today income first':'احفظ دخل النهاردة الأول';return}
+  if(!cur){$('expStatus').textContent=lang()==='en'?'Save today income first':'احفظ دخل النهاردة الأول';return}
   if(expenses()<=0){$('expStatus').textContent=lang()==='en'?'Enter an expense first':'دخل مصروف الأول';return}
   const k=todayKey();
   const e=S.entries[k]||(S.entries[k]={income:0,fuel:0,food:0,km:0,other:0});
@@ -1213,10 +1231,20 @@ function renderWeek(netTarget){
   d.className='diff num '+(diff>=0?'good':'bad');
 }
 function renderSaveStatus(){
-  const e=todayEntry(), ar=lang()!=='en';
-  $('incomeStatus').innerHTML=e&&e.income>0
-    ?`${ar?'دخل النهاردة محفوظ':'Today income saved'}: <b class="num">${fmt(e.income)} ${I18N[lang()].egp}</b>`
-    :(ar?'لسه ما حفظتش دخل النهاردة':'Today income not saved yet');
+  const e=todayEntry(), ar=lang()!=='en', btn=$('saveIncome');
+  if(e){
+    const entered=enteredIncome();
+    const changed=entered!==null&&Math.abs(entered-(+e.income||0))>0.004;
+    btn.dataset.mode=changed?'save-edit':'edit';
+    btn.textContent=changed?(ar?'حفظ التعديل':'Save edit'):(ar?'تعديل الدخل':'Edit income');
+    $('incomeStatus').innerHTML=changed
+      ?`${ar?'الدخل المحفوظ':'Saved income'}: <b class="num">${fmt(e.income)} ${I18N[lang()].egp}</b> · ${ar?'دوس حفظ التعديل عشان الرقم الجديد يتسجل':'tap Save edit to record the new amount'}`
+      :`${ar?'دخل النهاردة محفوظ':'Today income saved'}: <b class="num">${fmt(e.income)} ${I18N[lang()].egp}</b> · ${ar?'تقدر تعدله لو غلط':'you can edit it if it is wrong'}`;
+  }else{
+    btn.dataset.mode='save';
+    btn.textContent=ar?'حفظ الدخل':'Save income';
+    $('incomeStatus').textContent=ar?'لسه ما حفظتش دخل النهاردة':'Today income not saved yet';
+  }
   const hasExp=e&&entryExp(e)>0;
   $('expStatus').innerHTML=hasExp
     ?`${ar?'مصاريف النهاردة مضافة':'Today expenses added'}: <b class="num">${fmt(entryExp(e))} ${I18N[lang()].egp}</b> · ${ar?'الصافي':'net'} <b class="num">${fmt((+e.income||0)-entryExp(e))} ${I18N[lang()].egp}</b>`
@@ -1420,7 +1448,7 @@ window.SafiApp={
   /* انفجار ذهبي صغير عند حفظ الدخل */
   const saveBtn=$('saveIncome');
   if(saveBtn)saveBtn.addEventListener('click',()=>{
-    if(!motionOn())return;
+    if(!motionOn()||saveBtn.dataset.mode==='edit')return;
     const r=saveBtn.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
     for(let i=0;i<14;i++){
       const d=document.createElement('span'); d.className='burst-dot';
@@ -2000,7 +2028,7 @@ initFirebase();
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.4.3';
+const APP_VERSION='1.4.4';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};
