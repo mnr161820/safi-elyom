@@ -469,6 +469,78 @@ body.ready .topbar{animation:rise .5s var(--glide) both}
 .btn.saved-pulse{animation:savePulse .5s var(--spring)}
 @keyframes savePulse{0%{transform:scale(1)}40%{transform:scale(1.035)}100%{transform:scale(1)}}
 
+/* ── Firebase account / الحساب والمزامنة ─────────────────── */
+.top-actions{display:flex;align-items:center;gap:8px}
+.account-chip{border:1px solid var(--line);background:var(--card);color:var(--muted);
+  border-radius:99px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;max-width:132px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.account-chip.signed{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.account-summary{display:flex;align-items:center;gap:14px;padding:4px 2px 20px}
+.account-avatar{width:48px;height:48px;flex:none;border-radius:17px;display:grid;place-items:center;
+  color:#f5f8f2;background:linear-gradient(150deg,#1d7a55,#082a1e);font-size:19px;font-weight:800;
+  box-shadow:0 14px 26px -16px var(--shadow);overflow:hidden}
+.account-avatar img{width:100%;height:100%;object-fit:cover}
+.account-meta{min-width:0;flex:1}
+.account-meta .name{font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.account-meta .sub{font-size:12.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync-pill{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:var(--muted);
+  background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:7px 11px;white-space:nowrap}
+.sync-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.sync-pill.ok{color:var(--good)} .sync-pill.ok::before{background:var(--good);box-shadow:0 0 10px var(--good)}
+.sync-pill.busy{color:var(--amber)} .sync-pill.busy::before{background:var(--amber);animation:pop .8s ease-in-out infinite alternate}
+.sync-pill.bad{color:var(--bad)} .sync-pill.bad::before{background:var(--bad)}
+#authGate{position:fixed;inset:0;z-index:90;display:grid;place-items:end center;padding:18px;
+  background:rgba(3,10,7,.58);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
+  opacity:0;visibility:hidden;transition:opacity .32s var(--ease),visibility .32s}
+#authGate.open{opacity:1;visibility:visible}
+.auth-card{width:min(432px,100%);max-height:calc(100dvh - 36px);overflow:auto;border-radius:36px;
+  background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--line);
+  box-shadow:0 38px 80px -34px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);
+  padding:28px 26px calc(26px + env(safe-area-inset-bottom));transform:translateY(28px) scale(.985);
+  transition:transform .42s var(--spring)}
+#authGate.open .auth-card{transform:none}
+.auth-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px}
+.auth-kicker{font-size:11.5px;font-weight:800;letter-spacing:.08em;color:var(--gold);text-transform:uppercase}
+.auth-title{font-size:28px;font-weight:700;line-height:1.2;margin-top:6px}
+.auth-sub{font-size:13.5px;line-height:1.65;color:var(--muted);margin-top:8px}
+.auth-close{width:40px;height:40px;flex:none;border:1px solid var(--line);background:var(--card2);
+  color:var(--muted);border-radius:50%;font-size:20px;cursor:pointer}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card2);
+  border:1px solid var(--line);border-radius:99px;padding:4px;margin-bottom:20px}
+.auth-tabs button{border:0;background:transparent;border-radius:99px;padding:11px;font-weight:700;
+  color:var(--muted);cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.auth-tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 4px 14px -6px var(--shadow)}
+.auth-form{display:grid;gap:14px}
+.auth-form .field input{font-family:inherit;font-size:16px;font-weight:600;padding:16px 18px}
+.auth-form .field input[type="email"],.auth-form .field input[type="password"]{direction:ltr;text-align:left}
+html[dir="ltr"] .auth-form .field input[type="email"],html[dir="ltr"] .auth-form .field input[type="password"]{text-align:left}
+.auth-primary{margin-top:4px}
+.auth-google{display:flex;align-items:center;justify-content:center;gap:11px;background:var(--card);
+  color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.auth-google .g{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
+  font-family:"Manrope",sans-serif;font-weight:800;color:#4285f4;background:#fff;border:1px solid var(--line)}
+.auth-links{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
+.auth-link{border:0;background:transparent;color:var(--accent);font-size:13px;font-weight:700;cursor:pointer;padding:6px 2px}
+.auth-link.muted{color:var(--muted)}
+.auth-msg{min-height:20px;font-size:13px;line-height:1.6;color:var(--muted);text-align:center;margin-top:14px}
+.auth-msg.bad{color:var(--bad)} .auth-msg.ok{color:var(--good)}
+.auth-setup{border:1px dashed color-mix(in srgb,var(--amber) 55%,var(--line));background:var(--amber-soft);
+  color:var(--ink);border-radius:22px;padding:16px 18px;font-size:13px;line-height:1.7;margin-bottom:18px}
+.auth-setup b{color:var(--amber)}
+.auth-signed{display:none}
+#authGate.signed .auth-signed{display:block}
+#authGate.signed .auth-anon{display:none}
+.auth-conflict{display:none;border:1px solid color-mix(in srgb,var(--amber) 50%,var(--line));
+  background:var(--amber-soft);border-radius:24px;padding:18px;margin-top:18px}
+.auth-conflict.show{display:block}
+.auth-conflict h3{margin:0 0 8px;font-size:16px}
+.auth-conflict p{margin:0;color:var(--muted);font-size:13px;line-height:1.65}
+.conflict-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.conflict-actions .btn{margin-top:0;padding:14px 10px;font-size:13.5px}
+button:disabled{opacity:.48;cursor:not-allowed}
+@media (min-width:640px){#authGate{place-items:center}.auth-card{padding:34px 32px 30px}}
+
+
 /* ── Stable Slow Motion v1.2.3 — حركة بطيئة انسيابية هادية من غير اهتزاز ──
    شيلنا النابض المبالغ (overshoot) والحركات المتداخلة على نفس العنصر،
    وبطّأنا الانتقالات وخليّناها glide ناعم بيستقر من غير رعشة. */
@@ -580,7 +652,7 @@ nav button.active svg{animation:none}
 <div class="wrap">
 
   <header class="topbar">
-    <span class="top-actions"><button class="settings-btn" id="settingsBtn" type="button" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></button><span class="ver-chip num" id="verChip">v1.2.3</span></span>
+    <span class="top-actions"><button class="settings-btn" id="settingsBtn" type="button" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></button><button class="account-chip" id="accountChip" type="button">تسجيل الدخول</button></span>
     <div class="brand">
       <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-8M21 19H3"/></svg></span>
       <span><span class="t" data-i18n="title">حاسبة صافي اليوم</span><div class="s" data-i18n="brandSub">ديونك · أيامك · صافيك</div></span>
@@ -681,6 +753,16 @@ nav button.active svg{animation:none}
     <section class="page" data-page="set">
       <div class="page-head"><span class="idx">06</span><h2 data-i18n="settings">الإعدادات</h2><span class="rule"></span></div>
       <div class="card">
+        <div class="account-summary">
+          <span class="account-avatar" id="accountAvatar">؟</span>
+          <span class="account-meta">
+            <span class="name" id="accountName">وضع الضيف</span>
+            <span class="sub" id="accountSub">بياناتك على الجهاز ده بس</span>
+          </span>
+          <span class="sync-pill" id="syncPill">محلي</span>
+        </div>
+        <button class="btn ghost" id="accountBtn" style="margin-top:0">تسجيل الدخول / إنشاء حساب</button>
+
         <div class="set-row"><span class="k" data-i18n="theme">المظهر</span>
           <div class="seg" id="segTheme">
             <button data-v="light" data-i18n="light">فاتح</button><button data-v="dark" data-i18n="dark">غامق</button>
@@ -696,13 +778,79 @@ nav button.active svg{animation:none}
           <div class="seg" id="segLang">
             <button data-v="ar">عربي</button><button data-v="en">English</button>
           </div></div>
-        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.2.3</span></div>
+        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.3.0</span></div>
         <button class="btn ghost" id="checkUpdate" data-i18n="checkUpdate">فحص التحديث</button>
         <div class="upd-msg" id="updateMsg" role="status"></div>
         <button class="btn danger" id="resetData" data-i18n="reset">تصفير البيانات</button>
       </div>
     </section>
 
+  </div>
+</div>
+
+
+<div id="authGate" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-hidden="true">
+  <div class="auth-card">
+    <div class="auth-head">
+      <div>
+        <div class="auth-kicker" id="authKicker">حسابك على كل أجهزتك</div>
+        <div class="auth-title" id="authTitle">أهلًا بيك</div>
+        <div class="auth-sub" id="authSub">سجّل دخولك عشان ديونك وأيامك يتزامنوا وتفتحهم من أي موبايل.</div>
+      </div>
+      <button class="auth-close" id="authClose" aria-label="إغلاق">×</button>
+    </div>
+
+    <div class="auth-setup" id="authSetup" hidden></div>
+
+    <div class="auth-anon">
+      <div class="auth-tabs" role="tablist">
+        <button id="authTabIn" class="on" type="button">تسجيل الدخول</button>
+        <button id="authTabUp" type="button">حساب جديد</button>
+      </div>
+      <form class="auth-form" id="authForm" novalidate>
+        <div class="field" id="authNameField" hidden>
+          <label for="authName" id="authNameLbl">الاسم</label>
+          <input id="authName" type="text" autocomplete="name" placeholder="اسمك">
+        </div>
+        <div class="field">
+          <label for="authEmail" id="authEmailLbl">الإيميل</label>
+          <input id="authEmail" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required>
+        </div>
+        <div class="field">
+          <label for="authPassword" id="authPasswordLbl">كلمة السر</label>
+          <input id="authPassword" type="password" autocomplete="current-password" placeholder="••••••••" minlength="6" required>
+        </div>
+        <button class="btn auth-primary" id="authSubmit" type="submit">تسجيل الدخول</button>
+      </form>
+      <button class="btn auth-google" id="authGoogle" type="button"><span class="g">G</span><span id="authGoogleLbl">المتابعة بجوجل</span></button>
+      <div class="auth-links">
+        <button class="auth-link" id="authForgot" type="button">نسيت كلمة السر؟</button>
+        <button class="auth-link muted" id="authGuest" type="button">أكمل كضيف</button>
+      </div>
+    </div>
+
+    <div class="auth-signed">
+      <div class="account-summary" style="padding-bottom:6px">
+        <span class="account-avatar" id="authAvatar">؟</span>
+        <span class="account-meta">
+          <span class="name" id="authUserName">حسابي</span>
+          <span class="sub" id="authUserEmail"></span>
+        </span>
+        <span class="sync-pill" id="authSyncPill">محلي</span>
+      </div>
+      <button class="btn ghost" id="authSignOut" type="button">تسجيل الخروج</button>
+    </div>
+
+    <div class="auth-conflict" id="authConflict">
+      <h3 id="conflictTitle">في نسختين مختلفتين</h3>
+      <p id="conflictText">بيانات الجهاز ده مختلفة عن بيانات الحساب. اختار النسخة اللي تكمل، والتانية هتتبدل.</p>
+      <div class="conflict-actions">
+        <button class="btn" id="conflictCloud" type="button">بيانات الحساب</button>
+        <button class="btn ghost" id="conflictDevice" type="button">بيانات الجهاز</button>
+      </div>
+    </div>
+
+    <div class="auth-msg" id="authMsg" role="status" aria-live="polite"></div>
   </div>
 </div>
 
@@ -728,7 +876,10 @@ function setNum(id,val){
 const KEY='shift-net-v3';
 let S={debts:[],days:{},saved:{},income:'',fuel:'',food:'',km:'',other:'',settings:{theme:'dark',accent:'green',motion:true,lang:'ar'}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const save=(source='local')=>{
+  localStorage.setItem(KEY,JSON.stringify(S));
+  window.dispatchEvent(new CustomEvent('safi:state-saved',{detail:{source}}));
+};
 const num=id=>parseFloat($(id).value)||0;
 
 /* Nav */
@@ -766,7 +917,7 @@ $('nav').addEventListener('click',e=>{
 let tx=null,ty=null,dragging=false;
 const activePage=()=>document.querySelector('.page.active');
 addEventListener('touchstart',e=>{
-  if(e.target.closest('input,nav,button')){tx=null;return}
+  if(e.target.closest('input,nav,button,#authGate')){tx=null;return}
   tx=e.touches[0].clientX; ty=e.touches[0].clientY; dragging=false;
 },{passive:true});
 addEventListener('touchmove',e=>{
@@ -789,7 +940,7 @@ addEventListener('touchend',e=>{
     if(Math.abs(dx)>70){pg.style.transform='';pg.style.opacity='';go(cur+(dx>0?-1:1));dragging=false;return}
     pg.classList.add('snapback'); pg.style.transform=''; pg.style.opacity='';
     setTimeout(()=>pg.classList.remove('snapback'),580);
-  }else if(Math.abs(dx)>70&&!e.target.closest('input,nav')) go(cur+(dx>0?-1:1));
+  }else if(Math.abs(dx)>70&&!e.target.closest('input,nav,#authGate')) go(cur+(dx>0?-1:1));
   dragging=false;
 },{passive:true});
 
@@ -925,6 +1076,7 @@ function applyLang(){
   $('prevM').textContent=l==='en'?'‹':'›';
   $('nextM').textContent=l==='en'?'›':'‹';
   renderNav(); renderCal(); renderDebts(); calc();
+  window.dispatchEvent(new CustomEvent('safi:lang'));
 }
 $('segLang').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b)return;
@@ -971,6 +1123,59 @@ $('resetData').onclick=()=>{
   setTimeout(()=>b.textContent=I18N[lang()].reset,1400);
 };
 applySettings(); settingsInit=true; applyLang();
+
+/* جسر الحالة لمزامنة Firebase — المزامنة نفسها في سكربت الحساب تحت */
+function cloneState(v){return JSON.parse(JSON.stringify(v))}
+function normalizeState(raw){
+  const base={debts:[],days:{},saved:{},income:'',fuel:'',food:'',km:'',other:'',
+    settings:{theme:'dark',accent:'green',motion:true,lang:'ar'}};
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return base;
+  if(Array.isArray(raw.debts))base.debts=raw.debts.slice(0,200).map(d=>({
+    name:String((d&&d.name)||'').slice(0,120),
+    amt:Number.isFinite(+((d&&d.amt))) ? +(d.amt) : 0
+  }));
+  if(raw.days&&typeof raw.days==='object'&&!Array.isArray(raw.days)){
+    Object.entries(raw.days).slice(0,5000).forEach(([k,v])=>{
+      if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&(v==='work'||v==='off'))base.days[k]=v;
+    });
+  }
+  if(raw.saved&&typeof raw.saved==='object'&&!Array.isArray(raw.saved)){
+    Object.entries(raw.saved).slice(0,5000).forEach(([k,v])=>{
+      if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&Number.isFinite(+v))base.saved[k]=Math.round(+v);
+    });
+  }
+  ['income','fuel','food','km','other'].forEach(k=>{
+    base[k]=(typeof raw[k]==='string'||typeof raw[k]==='number')?String(raw[k]).slice(0,32):'';
+  });
+  const st=(raw.settings&&typeof raw.settings==='object')?raw.settings:{};
+  base.settings={
+    theme:st.theme==='light'?'light':'dark',
+    accent:['blue','green','violet','amber'].includes(st.accent)?st.accent:'green',
+    motion:true,
+    lang:st.lang==='en'?'en':'ar'
+  };
+  return base;
+}
+function stateIsEmpty(state){
+  const s=normalizeState(state);
+  return !s.debts.some(d=>d.name.trim()||+d.amt)
+    && !Object.keys(s.days).length
+    && !Object.keys(s.saved).length
+    && ['income','fuel','food','km','other'].every(k=>!parseFloat(s[k]));
+}
+window.SafiApp={
+  getState:()=>cloneState(normalizeState(S)),
+  normalizeState:(state)=>cloneState(normalizeState(state)),
+  isEmptyState:stateIsEmpty,
+  emptyState:()=>normalizeState(null),
+  applyRemoteState:(state)=>{
+    S=normalizeState(state);
+    save('remote');
+    ['income','fuel','food','km','other'].forEach(id=>{$(id).value=S[id]||''});
+    applySettings(); applyLang();
+  }
+};
+
 
 /* ── لمسات تفاعلية + واجهة الدخول ── */
 (function(){
@@ -1050,10 +1255,468 @@ applySettings(); settingsInit=true; applyLang();
 
 </script>
 
+
+<script>
+/* ── Firebase Auth + Firestore ─────────────────────────────
+   مشروع safi-elyom مفعّل: Email/Password + Google، وFirestore
+   Production بقواعد firestore.rules. إعداد تطبيق الويب ده
+   تعريف عام للمشروع، وحماية البيانات من Auth والقواعد. */
+(function(){
+'use strict';
+const FIREBASE_CONFIG={
+  apiKey:'AIzaSyCC2vPHCqKKrQoXPG-STNiAYniZpl0Zwtg',
+  authDomain:'safi-elyom.firebaseapp.com',
+  projectId:'safi-elyom',
+  storageBucket:'safi-elyom.firebasestorage.app',
+  messagingSenderId:'41458065463',
+  appId:'1:41458065463:web:4a2244173bf89fdd2fdfb2'
+};
+const FIREBASE_SDK='13.5.1';
+const META_KEY='shift-net-sync-v1';
+const $=id=>document.getElementById(id);
+const els={
+  gate:$('authGate'),setup:$('authSetup'),msg:$('authMsg'),form:$('authForm'),
+  nameField:$('authNameField'),name:$('authName'),email:$('authEmail'),password:$('authPassword'),
+  submit:$('authSubmit'),google:$('authGoogle'),forgot:$('authForgot'),guest:$('authGuest'),
+  close:$('authClose'),tabIn:$('authTabIn'),tabUp:$('authTabUp'),signOut:$('authSignOut'),
+  conflict:$('authConflict'),conflictCloud:$('conflictCloud'),conflictDevice:$('conflictDevice'),
+  accountBtn:$('accountBtn'),accountChip:$('accountChip'),accountName:$('accountName'),
+  accountSub:$('accountSub'),accountAvatar:$('accountAvatar'),syncPill:$('syncPill'),
+  authAvatar:$('authAvatar'),authUserName:$('authUserName'),authUserEmail:$('authUserEmail'),
+  authSyncPill:$('authSyncPill')
+};
+const T={
+ar:{kicker:'حسابك على كل أجهزتك',title:'أهلًا بيك',sub:'سجّل دخولك عشان ديونك وأيامك يتزامنوا وتفتحهم من أي موبايل.',
+setup:'<b>إعداد Firebase لسه ما اكتملش.</b> الحساب والمزامنة مش مفعّلين لحد ما يتحط إعداد المشروع الحقيقي. تقدر تكمل كضيف وبياناتك تفضل على الجهاز ده.',
+signIn:'تسجيل الدخول',signUp:'حساب جديد',create:'إنشاء الحساب',name:'الاسم',namePh:'اسمك',email:'الإيميل',password:'كلمة السر',
+google:'المتابعة بجوجل',forgot:'نسيت كلمة السر؟',guest:'أكمل كضيف',signOut:'تسجيل الخروج',account:'الحساب',
+guestName:'وضع الضيف',guestSub:'بياناتك على الجهاز ده بس',openAccount:'تسجيل الدخول / إنشاء حساب',
+local:'محلي',setupPending:'الإعداد ناقص',connecting:'بيتصل…',syncing:'بيزامن…',synced:'متزامن',offline:'هيتزامن لما النت يرجع',
+conflict:'تعارض',syncError:'المزامنة وقفت',signedSub:'بياناتك بتتزامن على حسابك',close:'إغلاق',
+conflictTitle:'في نسختين مختلفتين',conflictText:'بيانات الجهاز ده مختلفة عن بيانات الحساب. اختار النسخة اللي تكمل، والتانية هتتبدل.',
+cloud:'بيانات الحساب',device:'بيانات الجهاز',startEmpty:'ابدأ فاضي',useDevice:'استخدم بيانات الجهاز',
+conflictEmptyTitle:'بيانات الجهاز مش مربوطة بالحساب ده',conflictEmptyText:'الحساب ده لسه ما عندوش بيانات، والجهاز عليه بيانات. انقلها للحساب ولا تبدأ فاضي؟',
+needEmail:'اكتب الإيميل الأول.',badEmail:'الإيميل شكله مش مظبوط.',shortPass:'كلمة السر لازم تكون 6 حروف على الأقل.',
+working:'لحظة…',welcome:'تمام، سجلت دخولك.',created:'اتعمل الحساب وسجلت دخولك.',verify:'بعتنا إيميل تأكيد، راجع بريدك.',
+resetSent:'بعتنا لينك تغيير كلمة السر على إيميلك.',signedOut:'سجلت خروجك. بياناتك المحلية لسه على الجهاز.',
+loadError:'مش قادر يوصل لخدمة الحساب دلوقتي. تقدر تكمل كضيف وتحاول تاني.',
+errors:{'auth/invalid-credential':'الإيميل أو كلمة السر غلط.','auth/user-not-found':'مفيش حساب بالإيميل ده.',
+'auth/wrong-password':'كلمة السر غلط.','auth/email-already-in-use':'الإيميل ده عنده حساب، سجّل دخول.',
+'auth/weak-password':'كلمة السر ضعيفة، خليها 6 حروف على الأقل.','auth/invalid-email':'الإيميل شكله مش مظبوط.',
+'auth/too-many-requests':'محاولات كتير، استنى شوية وحاول تاني.','auth/network-request-failed':'مفيش اتصال، راجع النت وحاول تاني.',
+'auth/popup-closed-by-user':'قفلت نافذة جوجل قبل ما تكمل.','auth/unauthorized-domain':'نطاق الموقع مش مضاف في إعدادات Firebase.',
+'auth/operation-not-allowed':'طريقة الدخول دي مش مفعلة في Firebase.','permission-denied':'قواعد Firestore رفضت المزامنة، راجع نشر القواعد.'}},
+en:{kicker:'Your account on every device',title:'Welcome',sub:'Sign in so your debts and days sync and open on any phone.',
+setup:'<b>Firebase setup is incomplete.</b> Accounts and sync stay off until the real project config is added. You can continue as a guest with data on this device.',
+signIn:'Sign in',signUp:'New account',create:'Create account',name:'Name',namePh:'Your name',email:'Email',password:'Password',
+google:'Continue with Google',forgot:'Forgot password?',guest:'Continue as guest',signOut:'Sign out',account:'Account',
+guestName:'Guest mode',guestSub:'Your data stays on this device',openAccount:'Sign in / create account',
+local:'Local',setupPending:'Setup pending',connecting:'Connecting…',syncing:'Syncing…',synced:'Synced',offline:'Will sync when online',
+conflict:'Conflict',syncError:'Sync stopped',signedSub:'Your data syncs to your account',close:'Close',
+conflictTitle:'Two different versions',conflictText:'This device differs from your account. Choose the version to keep; the other will be replaced.',
+cloud:'Account data',device:'Device data',startEmpty:'Start empty',useDevice:'Use device data',
+conflictEmptyTitle:'Device data is not linked to this account',conflictEmptyText:'This account has no data yet, but this device does. Move it to the account or start empty?',
+needEmail:'Enter your email first.',badEmail:'That email does not look valid.',shortPass:'Password must be at least 6 characters.',
+working:'One moment…',welcome:'You are signed in.',created:'Account created and signed in.',verify:'We sent a verification email.',
+resetSent:'We sent a password reset link to your email.',signedOut:'Signed out. Local data remains on this device.',
+loadError:'Cannot reach the account service now. Continue as guest and try again.',
+errors:{'auth/invalid-credential':'Email or password is incorrect.','auth/user-not-found':'No account uses that email.',
+'auth/wrong-password':'Incorrect password.','auth/email-already-in-use':'That email already has an account. Sign in.',
+'auth/weak-password':'Password is too weak; use at least 6 characters.','auth/invalid-email':'That email does not look valid.',
+'auth/too-many-requests':'Too many attempts. Wait and try again.','auth/network-request-failed':'No connection. Check the internet and retry.',
+'auth/popup-closed-by-user':'Google sign-in was closed before finishing.','auth/unauthorized-domain':'This site domain is not authorized in Firebase.',
+'auth/operation-not-allowed':'This sign-in method is not enabled in Firebase.','permission-denied':'Firestore rules rejected sync. Check the published rules.'}}
+};
+const lang=()=>document.documentElement.lang==='en'?'en':'ar';
+const t=()=>T[lang()];
+const configured=['apiKey','authDomain','projectId','appId'].every(k=>{
+  const v=String(FIREBASE_CONFIG[k]||'').trim();
+  return v && !/YOUR_|PLACEHOLDER/i.test(v);
+});
+let meta={deviceId:'',ownerUid:'',guestChoice:false,baselines:{},lastSyncAt:{}};
+try{Object.assign(meta,JSON.parse(localStorage.getItem(META_KEY)||'{}'))}catch(e){}
+if(!meta.deviceId){
+  meta.deviceId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
+    'device-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+}
+if(!meta.baselines||typeof meta.baselines!=='object')meta.baselines={};
+if(!meta.lastSyncAt||typeof meta.lastSyncAt!=='object')meta.lastSyncAt={};
+const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta))}catch(e){}};
+saveMeta();
+
+let mode='in',busy=false,fb=null,auth=null,db=null,currentUser=null,authKnown=false;
+let docRef=null,unsubscribe=null,syncReady=false,applyingRemote=false,localEditedDuringInit=false;
+let pendingHash='',pendingRemote=null,conflictRemoteHash='',uploadTimer=null,statusKind='local';
+
+function stable(v){
+  if(Array.isArray(v))return '['+v.map(stable).join(',')+']';
+  if(v&&typeof v==='object')return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}';
+  return JSON.stringify(v);
+}
+function hashState(state){
+  const s=stable(state);let h1=0xdeadbeef,h2=0x41c6ce57;
+  for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);
+    h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0');
+}
+const localState=()=>window.SafiApp.getState();
+const localHash=()=>hashState(localState());
+const baseline=()=>currentUser?meta.baselines[currentUser.uid]||'':'';
+const isDirty=()=>!!currentUser&&localHash()!==baseline();
+
+function setMsg(text,kind){
+  els.msg.textContent=text||'';
+  els.msg.className='auth-msg'+(kind?' '+kind:'');
+}
+function setStatus(kind){
+  statusKind=kind;
+  const labels={local:t().local,setup:t().setupPending,connecting:t().connecting,syncing:t().syncing,
+    synced:t().synced,offline:t().offline,conflict:t().conflict,error:t().syncError};
+  const cls=kind==='synced'?' ok':(['connecting','syncing','offline'].includes(kind)?' busy':
+    (['conflict','error'].includes(kind)?' bad':''));
+  [els.syncPill,els.authSyncPill].forEach(el=>{
+    el.textContent=labels[kind]||t().local;
+    el.className='sync-pill'+cls;
+  });
+}
+function avatar(el,user){
+  el.textContent='';
+  if(user&&user.photoURL){
+    const img=document.createElement('img');img.src=user.photoURL;img.alt='';el.appendChild(img);
+  }else{
+    const label=user?(user.displayName||user.email||'?'): '?';
+    el.textContent=label.trim().charAt(0).toUpperCase()||'?';
+  }
+}
+function renderAccount(){
+  const user=currentUser;
+  els.gate.classList.toggle('signed',!!user);
+  els.accountChip.classList.toggle('signed',!!user);
+  els.accountChip.textContent=user?t().account:t().signIn;
+  els.accountBtn.textContent=user?t().account:t().openAccount;
+  els.accountName.textContent=user?(user.displayName||user.email||t().account):t().guestName;
+  els.accountSub.textContent=user?(user.email||t().signedSub):t().guestSub;
+  els.authUserName.textContent=user?(user.displayName||t().account):t().account;
+  els.authUserEmail.textContent=user?(user.email||''):'';
+  avatar(els.accountAvatar,user);avatar(els.authAvatar,user);
+  setStatus(statusKind);
+}
+function renderText(){
+  $('authKicker').textContent=t().kicker;
+  $('authTitle').textContent=t().title;
+  $('authSub').textContent=t().sub;
+  els.setup.innerHTML=t().setup;
+  els.tabIn.textContent=t().signIn;els.tabUp.textContent=t().signUp;
+  $('authNameLbl').textContent=t().name;els.name.placeholder=t().namePh;
+  $('authEmailLbl').textContent=t().email;
+  $('authPasswordLbl').textContent=t().password;
+  els.submit.textContent=mode==='up'?t().create:t().signIn;
+  $('authGoogleLbl').textContent=t().google;
+  els.forgot.textContent=t().forgot;els.guest.textContent=t().guest;
+  els.signOut.textContent=t().signOut;els.close.setAttribute('aria-label',t().close);
+  renderConflict();renderAccount();
+}
+function setMode(next){
+  mode=next;
+  els.tabIn.classList.toggle('on',mode==='in');
+  els.tabUp.classList.toggle('on',mode==='up');
+  els.nameField.hidden=mode!=='up';
+  els.password.autocomplete=mode==='up'?'new-password':'current-password';
+  els.submit.textContent=mode==='up'?t().create:t().signIn;
+  setMsg('');
+}
+function setBusy(next){
+  busy=next;
+  [els.submit,els.google,els.forgot,els.signOut,els.conflictCloud,els.conflictDevice].forEach(b=>{
+    b.disabled=busy||!configured;
+  });
+  els.submit.textContent=busy?t().working:(mode==='up'?t().create:t().signIn);
+}
+function openGate(){
+  renderText();
+  els.gate.classList.add('open');
+  els.gate.setAttribute('aria-hidden','false');
+  if(!currentUser&&configured)setTimeout(()=>els.email.focus({preventScroll:true}),350);
+}
+function closeGate(){
+  els.gate.classList.remove('open');
+  els.gate.setAttribute('aria-hidden','true');
+}
+function maybeShowFirstRun(){
+  if(meta.guestChoice||currentUser)return;
+  if(!configured||authKnown)openGate();
+}
+function errorText(err){
+  const code=err&&err.code?err.code:'';
+  return t().errors[code]||t().loadError;
+}
+function markSynced(hash){
+  if(!currentUser)return;
+  meta.baselines[currentUser.uid]=hash;
+  meta.lastSyncAt[currentUser.uid]=Date.now();
+  meta.ownerUid=currentUser.uid;
+  meta.guestChoice=false;
+  pendingHash='';pendingRemote=null;conflictRemoteHash='';
+  syncReady=true;localEditedDuringInit=false;
+  saveMeta();els.conflict.classList.remove('show');setStatus('synced');renderAccount();
+}
+function renderConflict(){
+  if(!pendingRemote){els.conflict.classList.remove('show');return}
+  const emptyCloud=!pendingRemote.exists;
+  $('conflictTitle').textContent=emptyCloud?t().conflictEmptyTitle:t().conflictTitle;
+  $('conflictText').textContent=emptyCloud?t().conflictEmptyText:t().conflictText;
+  els.conflictCloud.textContent=emptyCloud?t().startEmpty:t().cloud;
+  els.conflictDevice.textContent=emptyCloud?t().useDevice:t().device;
+  els.conflict.classList.add('show');
+}
+function showConflict(remote){
+  pendingRemote=remote;
+  conflictRemoteHash=remote.exists?hashState(remote.state):'__missing__';
+  syncReady=true;setStatus('conflict');renderConflict();openGate();
+}
+function applyRemote(remote){
+  const state=remote.exists?remote.state:window.SafiApp.emptyState();
+  const hash=hashState(state);
+  applyingRemote=true;
+  try{window.SafiApp.applyRemoteState(state)}finally{applyingRemote=false}
+  markSynced(hash);
+}
+async function uploadLocal(force){
+  if(!currentUser||!docRef||!fb)return;
+  if(pendingRemote&&!force)return;
+  const state=localState(),hash=hashState(state);
+  if(!force&&syncReady&&hash===baseline()){setStatus('synced');return}
+  if(JSON.stringify(state).length>900000){setStatus('error');setMsg(t().syncError,'bad');return}
+  pendingHash=hash;
+  setStatus(navigator.onLine?'syncing':'offline');
+  try{
+    await fb.setDoc(docRef,{
+      state,schema:1,clientUpdatedAt:Date.now(),
+      updatedAt:fb.serverTimestamp(),deviceId:meta.deviceId
+    });
+    if(currentUser&&pendingHash===hash&&localHash()===hash)markSynced(hash);
+    else if(currentUser&&isDirty())scheduleUpload();
+  }catch(err){
+    if(pendingHash===hash)pendingHash='';
+    setStatus(navigator.onLine?'error':'offline');
+    setMsg(errorText(err),'bad');
+  }
+}
+function scheduleUpload(){
+  clearTimeout(uploadTimer);
+  uploadTimer=setTimeout(()=>uploadLocal(false),650);
+}
+function handleSnapshot(snap){
+  if(!currentUser)return;
+  const data=snap.exists()?snap.data():null;
+  const remote={exists:!!data,state:data&&data.state?data.state:null};
+  if(remote.exists)remote.state=window.SafiApp.normalizeState(remote.state);
+  const remoteHash=remote.exists?hashState(remote.state):'';
+  const currentLocal=localState(),currentHash=hashState(currentLocal);
+  const base=baseline();
+
+  if(pendingRemote){
+    if(remote.exists&&remoteHash!==conflictRemoteHash){
+      pendingRemote=remote;conflictRemoteHash=remoteHash;renderConflict();
+    }
+    return;
+  }
+  if(pendingHash&&remote.exists&&remoteHash===pendingHash){
+    if(!snap.metadata.hasPendingWrites&&currentHash===pendingHash)markSynced(pendingHash);
+    else setStatus(navigator.onLine?'syncing':'offline');
+    return;
+  }
+  if(remote.exists&&remoteHash===currentHash){markSynced(remoteHash);return}
+
+  const localEmpty=window.SafiApp.isEmptyState(currentLocal);
+  const ownerMismatch=!!meta.ownerUid&&meta.ownerUid!==currentUser.uid&&!localEmpty;
+
+  if(!remote.exists){
+    if(ownerMismatch||localEditedDuringInit&&!localEmpty)showConflict(remote);
+    else uploadLocal(false);
+    return;
+  }
+  if(localEmpty){applyRemote(remote);return}
+  if(ownerMismatch){showConflict(remote);return}
+  if(base&&currentHash===base&&!localEditedDuringInit){applyRemote(remote);return}
+  if(base&&remoteHash===base){uploadLocal(false);return}
+  showConflict(remote);
+}
+function stopSync(){
+  if(unsubscribe)unsubscribe();
+  unsubscribe=null;docRef=null;syncReady=false;pendingHash='';
+  pendingRemote=null;conflictRemoteHash='';localEditedDuringInit=false;
+  els.conflict.classList.remove('show');
+}
+async function startSync(user){
+  stopSync();
+  setStatus('connecting');
+  docRef=fb.doc(db,'users',user.uid,'private','state');
+  try{
+    const first=await fb.getDoc(docRef);
+    if(currentUser&&currentUser.uid===user.uid)handleSnapshot(first);
+    unsubscribe=fb.onSnapshot(docRef,{includeMetadataChanges:true},snap=>{
+      if(currentUser&&currentUser.uid===user.uid)handleSnapshot(snap);
+    },err=>{
+      setStatus(navigator.onLine?'error':'offline');
+      setMsg(errorText(err),'bad');
+    });
+  }catch(err){
+    setStatus(navigator.onLine?'error':'offline');
+    setMsg(errorText(err),'bad');
+  }
+}
+async function initFirebase(){
+  if(!configured){
+    authKnown=true;setStatus('setup');setBusy(false);renderText();
+    setTimeout(maybeShowFirstRun,1500);
+    return;
+  }
+  setStatus('connecting');setBusy(true);
+  try{
+    const base='https://www.gstatic.com/firebasejs/'+FIREBASE_SDK+'/';
+    const [appMod,authMod,fsMod]=await Promise.all([
+      import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')
+    ]);
+    fb=Object.assign({},authMod,fsMod);
+    const app=appMod.initializeApp(FIREBASE_CONFIG);
+    auth=authMod.getAuth(app);
+    auth.languageCode=lang();
+    try{await authMod.setPersistence(auth,authMod.browserLocalPersistence)}catch(e){}
+    try{
+      db=fsMod.initializeFirestore(app,{
+        localCache:fsMod.persistentLocalCache({tabManager:fsMod.persistentMultipleTabManager()})
+      });
+    }catch(e){db=fsMod.getFirestore(app)}
+    try{await authMod.getRedirectResult(auth)}catch(err){setMsg(errorText(err),'bad')}
+    authMod.onAuthStateChanged(auth,user=>{
+      authKnown=true;currentUser=user||null;setBusy(false);renderAccount();
+      if(user){
+        meta.guestChoice=false;saveMeta();
+        if(els.gate.classList.contains('open')&&!pendingRemote)closeGate();
+        startSync(user);
+      }else{
+        stopSync();setStatus('local');renderAccount();
+        setTimeout(maybeShowFirstRun,250);
+      }
+    });
+    setTimeout(maybeShowFirstRun,1500);
+  }catch(err){
+    authKnown=true;setBusy(false);setStatus('error');setMsg(t().loadError,'bad');
+    setTimeout(maybeShowFirstRun,1500);
+  }
+}
+
+els.tabIn.onclick=()=>setMode('in');
+els.tabUp.onclick=()=>setMode('up');
+els.accountBtn.onclick=openGate;
+els.accountChip.onclick=openGate;
+els.close.onclick=()=>{
+  if(!currentUser){meta.guestChoice=true;saveMeta()}
+  closeGate();
+};
+els.guest.onclick=()=>{meta.guestChoice=true;saveMeta();closeGate()};
+els.gate.addEventListener('click',e=>{if(e.target===els.gate)els.close.onclick()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&els.gate.classList.contains('open'))els.close.onclick()});
+els.form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(busy||!configured)return;
+  const email=els.email.value.trim(),password=els.password.value;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setMsg(t().badEmail,'bad');els.email.focus();return}
+  if(password.length<6){setMsg(t().shortPass,'bad');els.password.focus();return}
+  setBusy(true);setMsg(t().working);
+  try{
+    if(mode==='up'){
+      const cred=await fb.createUserWithEmailAndPassword(auth,email,password);
+      const name=els.name.value.trim();
+      if(name){try{await fb.updateProfile(cred.user,{displayName:name})}catch(err){}}
+      let verifyNote='';
+      try{await fb.sendEmailVerification(cred.user);verifyNote=' '+t().verify}catch(err){}
+      setMsg(t().created+verifyNote,'ok');
+    }else{
+      await fb.signInWithEmailAndPassword(auth,email,password);
+      setMsg(t().welcome,'ok');
+    }
+    els.password.value='';
+  }catch(err){setMsg(errorText(err),'bad')}
+  finally{setBusy(false)}
+});
+els.google.onclick=async()=>{
+  if(busy||!configured)return;
+  setBusy(true);setMsg(t().working);
+  const provider=new fb.GoogleAuthProvider();
+  provider.setCustomParameters({prompt:'select_account'});
+  try{
+    await fb.signInWithPopup(auth,provider);
+    setMsg(t().welcome,'ok');
+  }catch(err){
+    if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(err.code)){
+      try{await fb.signInWithRedirect(auth,provider);return}catch(e2){setMsg(errorText(e2),'bad')}
+    }else setMsg(errorText(err),'bad');
+  }finally{setBusy(false)}
+};
+els.forgot.onclick=async()=>{
+  if(busy||!configured)return;
+  const email=els.email.value.trim();
+  if(!email){setMsg(t().needEmail,'bad');els.email.focus();return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setMsg(t().badEmail,'bad');return}
+  setBusy(true);
+  try{await fb.sendPasswordResetEmail(auth,email);setMsg(t().resetSent,'ok')}
+  catch(err){setMsg(errorText(err),'bad')}
+  finally{setBusy(false)}
+};
+els.signOut.onclick=async()=>{
+  if(busy||!configured)return;
+  setBusy(true);
+  try{
+    if(isDirty()&&!pendingRemote)await uploadLocal(false);
+    await fb.signOut(auth);
+    meta.guestChoice=true;saveMeta();closeGate();setMsg(t().signedOut,'ok');
+  }catch(err){setMsg(errorText(err),'bad')}
+  finally{setBusy(false)}
+};
+els.conflictCloud.onclick=()=>{
+  if(!pendingRemote)return;
+  const remote=pendingRemote;pendingRemote=null;conflictRemoteHash='';
+  applyRemote(remote);closeGate();
+};
+els.conflictDevice.onclick=async()=>{
+  if(!pendingRemote)return;
+  pendingRemote=null;conflictRemoteHash='';els.conflict.classList.remove('show');
+  meta.ownerUid=currentUser?currentUser.uid:meta.ownerUid;saveMeta();
+  await uploadLocal(true);closeGate();
+};
+addEventListener('safi:state-saved',e=>{
+  if(applyingRemote||(e.detail&&e.detail.source==='remote'))return;
+  if(!currentUser)return;
+  if(!syncReady){localEditedDuringInit=true;setStatus('connecting');return}
+  if(pendingRemote){setStatus('conflict');return}
+  setStatus(navigator.onLine?'syncing':'offline');
+  scheduleUpload();
+});
+addEventListener('safi:lang',()=>{if(auth)auth.languageCode=lang();renderText()});
+addEventListener('online',()=>{if(currentUser&&isDirty()&&!pendingRemote)uploadLocal(false)});
+addEventListener('offline',()=>{if(currentUser&&isDirty())setStatus('offline')});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&currentUser&&syncReady&&isDirty()&&!pendingRemote)uploadLocal(false);
+});
+addEventListener('pagehide',()=>{
+  if(currentUser&&syncReady&&isDirty()&&!pendingRemote)uploadLocal(false);
+});
+
+els.setup.hidden=configured;
+setMode('in');setBusy(!configured);renderText();
+if(!configured)setStatus('setup');
+initFirebase();
+})();
+</script>
+
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.2.3';
+const APP_VERSION='1.3.0';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};
