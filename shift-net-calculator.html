@@ -188,8 +188,6 @@ html[data-theme="dark"] .day.work{background:linear-gradient(155deg,#2fbf8f,#145
 .diff.bad{color:var(--bad)}
 .sum-rows{margin-top:28px}
 
-function slideGrid(c){const g=$('grid');g.classList.remove('slide-f','slide-b');void g.offsetWidth;g.classList.add(c)}
-
 /* Debts */
 .debt{display:flex;gap:10px;margin-bottom:12px;align-items:center;animation:pageIn .25s var(--ease) both}
 .debt input{border:1px solid var(--line);background:var(--input);border-radius:18px;padding:15px 16px;outline:none;min-width:0}
@@ -481,9 +479,9 @@ body.ready .topbar{animation:rise .5s var(--glide) both}
   box-shadow:0 14px 26px -16px var(--shadow);overflow:hidden}
 .account-avatar img{width:100%;height:100%;object-fit:cover}
 .account-meta{min-width:0;flex:1}
-.account-meta .name{font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.account-meta .sub{font-size:12.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sync-pill{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:var(--muted);
+.account-meta .name{display:block;font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.account-meta .sub{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync-pill{flex:none;display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:var(--muted);
   background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:7px 11px;white-space:nowrap}
 .sync-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--faint)}
 .sync-pill.ok{color:var(--good)} .sync-pill.ok::before{background:var(--good);box-shadow:0 0 10px var(--good)}
@@ -491,8 +489,8 @@ body.ready .topbar{animation:rise .5s var(--glide) both}
 .sync-pill.bad{color:var(--bad)} .sync-pill.bad::before{background:var(--bad)}
 #authGate{position:fixed;inset:0;z-index:90;display:grid;place-items:end center;padding:18px;
   background:rgba(3,10,7,.58);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
-  opacity:0;visibility:hidden;transition:opacity .32s var(--ease),visibility .32s}
-#authGate.open{opacity:1;visibility:visible}
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s var(--ease),visibility .32s}
+#authGate.open{opacity:1;visibility:visible;pointer-events:auto}
 .auth-card{width:min(432px,100%);max-height:calc(100dvh - 36px);overflow:auto;border-radius:36px;
   background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--line);
   box-shadow:0 38px 80px -34px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);
@@ -778,7 +776,7 @@ nav button.active svg{animation:none}
           <div class="seg" id="segLang">
             <button data-v="ar">عربي</button><button data-v="en">English</button>
           </div></div>
-        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.3.0</span></div>
+        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.3.1</span></div>
         <button class="btn ghost" id="checkUpdate" data-i18n="checkUpdate">فحص التحديث</button>
         <div class="upd-msg" id="updateMsg" role="status"></div>
         <button class="btn danger" id="resetData" data-i18n="reset">تصفير البيانات</button>
@@ -858,13 +856,13 @@ nav button.active svg{animation:none}
 
 <script>
 const $=id=>document.getElementById(id);
-const fmt=n=>Math.round(n).toLocaleString('en-US');
+const fmt=n=>(Number.isFinite(n)?Math.round(n):0).toLocaleString('en-US');
 
 /* أرقام متحركة — tween خفيف بـ rAF، transform/opacity بس في باقي الحركات */
 const motionOn=()=>true; /* الموشن شغال دايمًا — مفيش زرار إيقاف */
 function setNum(id,val){
   const el=$(id); if(!el)return;
-  const to=Math.round(val), from=el._v||0; el._v=to;
+  const to=Number.isFinite(val)?Math.round(val):0, from=el._v||0; el._v=to;
   if(!motionOn()||from===to||document.hidden){el.textContent=fmt(to);return}
   cancelAnimationFrame(el._raf);
   const t0=performance.now(), dur=Math.min(950,520+Math.abs(to-from)*.18);
@@ -873,14 +871,55 @@ function setNum(id,val){
     if(k<1)el._raf=requestAnimationFrame(step)};
   el._raf=requestAnimationFrame(step);
 }
+/* تطبيع الحالة — أي بيانات قديمة/تالفة/من جهاز تاني تتصلح قبل الاستخدام */
+function cloneState(v){return JSON.parse(JSON.stringify(v))}
+function normalizeState(raw){
+  const base={debts:[],days:{},saved:{},income:'',fuel:'',food:'',km:'',other:'',
+    settings:{theme:'dark',accent:'green',motion:true,lang:'ar'}};
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return base;
+  if(Array.isArray(raw.debts))base.debts=raw.debts.slice(0,200).map(d=>({
+    name:String((d&&d.name)||'').slice(0,120),
+    amt:Number.isFinite(+((d&&d.amt))) ? Math.min(Math.max(+(d.amt),0),1e12) : 0
+  }));
+  if(raw.days&&typeof raw.days==='object'&&!Array.isArray(raw.days)){
+    Object.entries(raw.days).slice(0,5000).forEach(([k,v])=>{
+      if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&(v==='work'||v==='off'))base.days[k]=v;
+    });
+  }
+  if(raw.saved&&typeof raw.saved==='object'&&!Array.isArray(raw.saved)){
+    Object.entries(raw.saved).slice(0,5000).forEach(([k,v])=>{
+      if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&Number.isFinite(+v))base.saved[k]=Math.round(+v);
+    });
+  }
+  ['income','fuel','food','km','other'].forEach(k=>{
+    const v=(typeof raw[k]==='string'||typeof raw[k]==='number')?String(raw[k]).trim().slice(0,32):'';
+    const n=parseFloat(v);
+    base[k]=(v!==''&&Number.isFinite(n)&&n>0)?v:'';
+  });
+  const st=(raw.settings&&typeof raw.settings==='object'&&!Array.isArray(raw.settings))?raw.settings:{};
+  base.settings={
+    theme:st.theme==='light'?'light':'dark',
+    accent:['blue','green','violet','amber'].includes(st.accent)?st.accent:'green',
+    motion:true,
+    lang:st.lang==='en'?'en':'ar'
+  };
+  return base;
+}
+function stateIsEmpty(state){
+  const s=normalizeState(state);
+  return !s.debts.some(d=>d.name.trim()||+d.amt)
+    && !Object.keys(s.days).length
+    && !Object.keys(s.saved).length
+    && ['income','fuel','food','km','other'].every(k=>!parseFloat(s[k]));
+}
 const KEY='shift-net-v3';
-let S={debts:[],days:{},saved:{},income:'',fuel:'',food:'',km:'',other:'',settings:{theme:'dark',accent:'green',motion:true,lang:'ar'}};
-try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+let S=normalizeState(null);
+try{S=normalizeState(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}
 const save=(source='local')=>{
-  localStorage.setItem(KEY,JSON.stringify(S));
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   window.dispatchEvent(new CustomEvent('safi:state-saved',{detail:{source}}));
 };
-const num=id=>parseFloat($(id).value)||0;
+const num=id=>{const v=parseFloat($(id).value);return Number.isFinite(v)&&v>0?v:0};
 
 /* Nav */
 let cur=0;
@@ -977,13 +1016,14 @@ $('grid').addEventListener('click',e=>{
   const nb=document.querySelector(`[data-k="${k}"]`);
   if(nb)nb.classList.add('pop');
 });
+function slideGrid(c){const g=$('grid');g.classList.remove('slide-f','slide-b');void g.offsetWidth;g.classList.add(c)}
 $('prevM').onclick=()=>{view.setMonth(view.getMonth()-1);renderCal();slideGrid('slide-b')};
 $('nextM').onclick=()=>{view.setMonth(view.getMonth()+1);renderCal();slideGrid('slide-f')};
 
 /* Debts */
 function renderDebts(){
   $('debtList').innerHTML=S.debts.length?S.debts.map((d,i)=>
-   `<div class="debt"><input class="name" data-i="${i}" data-f="name" placeholder="${lang()==='en'?'Name':'الاسم'}" value="${(d.name||'').replace(/"/g,'&quot;')}">
+   `<div class="debt"><input class="name" data-i="${i}" data-f="name" placeholder="${lang()==='en'?'Name':'الاسم'}" value="${(d.name||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}">
     <input class="amt num" data-i="${i}" data-f="amt" type="number" inputmode="decimal" placeholder="0" value="${d.amt||''}">
     <button class="del" data-del="${i}" aria-label="حذف">×</button></div>`).join('')
    :`<div class="empty">${lang()==='en'?'No debts':'مفيش ديون'}</div>`;
@@ -991,7 +1031,7 @@ function renderDebts(){
 $('debtList').addEventListener('input',e=>{
   const i=e.target.dataset.i,f=e.target.dataset.f;
   if(i==null)return;
-  S.debts[i][f]=f==='amt'?parseFloat(e.target.value)||0:e.target.value;
+  S.debts[i][f]=f==='amt'?Math.max(parseFloat(e.target.value)||0,0):e.target.value;
   save(); calc();
 });
 $('debtList').addEventListener('click',e=>{
@@ -1022,7 +1062,7 @@ function expenses(){return num('fuel')+num('food')+num('other')+oil()}
 function dayNet(){return num('income')-expenses()}
 
 function calc(){
-  const debt=S.debts.reduce((a,d)=>a+(+d.amt||0),0);
+  const debt=S.debts.reduce((a,d)=>a+Math.max(+d.amt||0,0),0);
   const workDays=Object.values(S.days).filter(v=>v==='work').length;
   const savedTotal=Object.values(S.saved).reduce((a,v)=>a+v,0);
   const left=Math.max(debt-savedTotal,0);
@@ -1034,7 +1074,7 @@ function calc(){
   setNum('hNet',netTarget);
   setNum('hGross',grossTarget);
   setNum('incomeGoal',grossTarget);
-  $('incomeBar').style.transform=`scaleX(${grossTarget?Math.min(num('income')/grossTarget,1):0})`;
+  $('incomeBar').style.transform=`scaleX(${grossTarget?Math.max(0,Math.min(num('income')/grossTarget,1)):0})`;
   setNum('oil',oil());
   setNum('expTotal',expenses());
   setNum('debtTotal',debt);
@@ -1043,7 +1083,7 @@ function calc(){
   setNum('gLeft',left);
   setNum('gDays',workDays);
   setNum('gNet',netTarget);
-  $('goalBar').style.transform=`scaleX(${debt?Math.min(savedTotal/debt,1):0})`;
+  $('goalBar').style.transform=`scaleX(${debt?Math.max(0,Math.min(savedTotal/debt,1)):0})`;
   setNum('sNet',net);
   setNum('sIncome',num('income'));
   setNum('sExp',expenses());
@@ -1125,44 +1165,6 @@ $('resetData').onclick=()=>{
 applySettings(); settingsInit=true; applyLang();
 
 /* جسر الحالة لمزامنة Firebase — المزامنة نفسها في سكربت الحساب تحت */
-function cloneState(v){return JSON.parse(JSON.stringify(v))}
-function normalizeState(raw){
-  const base={debts:[],days:{},saved:{},income:'',fuel:'',food:'',km:'',other:'',
-    settings:{theme:'dark',accent:'green',motion:true,lang:'ar'}};
-  if(!raw||typeof raw!=='object'||Array.isArray(raw))return base;
-  if(Array.isArray(raw.debts))base.debts=raw.debts.slice(0,200).map(d=>({
-    name:String((d&&d.name)||'').slice(0,120),
-    amt:Number.isFinite(+((d&&d.amt))) ? +(d.amt) : 0
-  }));
-  if(raw.days&&typeof raw.days==='object'&&!Array.isArray(raw.days)){
-    Object.entries(raw.days).slice(0,5000).forEach(([k,v])=>{
-      if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&(v==='work'||v==='off'))base.days[k]=v;
-    });
-  }
-  if(raw.saved&&typeof raw.saved==='object'&&!Array.isArray(raw.saved)){
-    Object.entries(raw.saved).slice(0,5000).forEach(([k,v])=>{
-      if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&Number.isFinite(+v))base.saved[k]=Math.round(+v);
-    });
-  }
-  ['income','fuel','food','km','other'].forEach(k=>{
-    base[k]=(typeof raw[k]==='string'||typeof raw[k]==='number')?String(raw[k]).slice(0,32):'';
-  });
-  const st=(raw.settings&&typeof raw.settings==='object')?raw.settings:{};
-  base.settings={
-    theme:st.theme==='light'?'light':'dark',
-    accent:['blue','green','violet','amber'].includes(st.accent)?st.accent:'green',
-    motion:true,
-    lang:st.lang==='en'?'en':'ar'
-  };
-  return base;
-}
-function stateIsEmpty(state){
-  const s=normalizeState(state);
-  return !s.debts.some(d=>d.name.trim()||+d.amt)
-    && !Object.keys(s.days).length
-    && !Object.keys(s.saved).length
-    && ['income','fuel','food','km','other'].every(k=>!parseFloat(s[k]));
-}
 window.SafiApp={
   getState:()=>cloneState(normalizeState(S)),
   normalizeState:(state)=>cloneState(normalizeState(state)),
@@ -1305,7 +1307,7 @@ errors:{'auth/invalid-credential':'الإيميل أو كلمة السر غلط.
 'auth/weak-password':'كلمة السر ضعيفة، خليها 6 حروف على الأقل.','auth/invalid-email':'الإيميل شكله مش مظبوط.',
 'auth/too-many-requests':'محاولات كتير، استنى شوية وحاول تاني.','auth/network-request-failed':'مفيش اتصال، راجع النت وحاول تاني.',
 'auth/popup-closed-by-user':'قفلت نافذة جوجل قبل ما تكمل.','auth/unauthorized-domain':'نطاق الموقع مش مضاف في إعدادات Firebase.',
-'auth/operation-not-allowed':'طريقة الدخول دي مش مفعلة في Firebase.','permission-denied':'قواعد Firestore رفضت المزامنة، راجع نشر القواعد.'}},
+'auth/operation-not-allowed':'طريقة الدخول دي مش مفعلة في Firebase.','permission-denied':'قواعد Firestore رفضت المزامنة، راجع نشر القواعد.','unavailable':'خدمة المزامنة مش متاحة دلوقتي، هيتحاول تاني لوحده.','unauthenticated':'سجّل دخولك تاني عشان المزامنة تكمل.'}},
 en:{kicker:'Your account on every device',title:'Welcome',sub:'Sign in so your debts and days sync and open on any phone.',
 setup:'<b>Firebase setup is incomplete.</b> Accounts and sync stay off until the real project config is added. You can continue as a guest with data on this device.',
 signIn:'Sign in',signUp:'New account',create:'Create account',name:'Name',namePh:'Your name',email:'Email',password:'Password',
@@ -1325,7 +1327,7 @@ errors:{'auth/invalid-credential':'Email or password is incorrect.','auth/user-n
 'auth/weak-password':'Password is too weak; use at least 6 characters.','auth/invalid-email':'That email does not look valid.',
 'auth/too-many-requests':'Too many attempts. Wait and try again.','auth/network-request-failed':'No connection. Check the internet and retry.',
 'auth/popup-closed-by-user':'Google sign-in was closed before finishing.','auth/unauthorized-domain':'This site domain is not authorized in Firebase.',
-'auth/operation-not-allowed':'This sign-in method is not enabled in Firebase.','permission-denied':'Firestore rules rejected sync. Check the published rules.'}}
+'auth/operation-not-allowed':'This sign-in method is not enabled in Firebase.','permission-denied':'Firestore rules rejected sync. Check the published rules.','unavailable':'Sync service is unavailable right now; it will retry automatically.','unauthenticated':'Sign in again so sync can continue.'}}
 };
 const lang=()=>document.documentElement.lang==='en'?'en':'ar';
 const t=()=>T[lang()];
@@ -1347,6 +1349,7 @@ saveMeta();
 let mode='in',busy=false,fb=null,auth=null,db=null,currentUser=null,authKnown=false;
 let docRef=null,unsubscribe=null,syncReady=false,applyingRemote=false,localEditedDuringInit=false;
 let pendingHash='',pendingRemote=null,conflictRemoteHash='',uploadTimer=null,statusKind='local';
+let retryTimer=null,retryDelay=8000,syncGen=0;
 
 function stable(v){
   if(Array.isArray(v))return '['+v.map(stable).join(',')+']';
@@ -1441,8 +1444,10 @@ function openGate(){
   if(!currentUser&&configured)setTimeout(()=>els.email.focus({preventScroll:true}),350);
 }
 function closeGate(){
+  const wasOpen=els.gate.classList.contains('open');
   els.gate.classList.remove('open');
   els.gate.setAttribute('aria-hidden','true');
+  if(wasOpen&&els.gate.contains(document.activeElement))els.accountChip.focus({preventScroll:true});
 }
 function maybeShowFirstRun(){
   if(meta.guestChoice||currentUser)return;
@@ -1452,13 +1457,24 @@ function errorText(err){
   const code=err&&err.code?err.code:'';
   return t().errors[code]||t().loadError;
 }
+function scheduleRetry(){
+  if(!currentUser||retryTimer)return;
+  retryTimer=setTimeout(()=>{
+    retryTimer=null;
+    if(!currentUser)return;
+    if(!syncReady||!unsubscribe)startSync(currentUser);
+    else if(isDirty()&&!pendingRemote)uploadLocal(false);
+  },retryDelay);
+  retryDelay=Math.min(retryDelay*2,60000);
+}
+function clearRetry(){clearTimeout(retryTimer);retryTimer=null;retryDelay=8000}
 function markSynced(hash){
   if(!currentUser)return;
   meta.baselines[currentUser.uid]=hash;
   meta.lastSyncAt[currentUser.uid]=Date.now();
   meta.ownerUid=currentUser.uid;
   meta.guestChoice=false;
-  pendingHash='';pendingRemote=null;conflictRemoteHash='';
+  pendingHash='';pendingRemote=null;conflictRemoteHash='';clearRetry();
   syncReady=true;localEditedDuringInit=false;
   saveMeta();els.conflict.classList.remove('show');setStatus('synced');renderAccount();
 }
@@ -1502,6 +1518,7 @@ async function uploadLocal(force){
     if(pendingHash===hash)pendingHash='';
     setStatus(navigator.onLine?'error':'offline');
     setMsg(errorText(err),'bad');
+    scheduleRetry();
   }
 }
 function scheduleUpload(){
@@ -1545,6 +1562,7 @@ function handleSnapshot(snap){
   showConflict(remote);
 }
 function stopSync(){
+  syncGen++;clearRetry();
   if(unsubscribe)unsubscribe();
   unsubscribe=null;docRef=null;syncReady=false;pendingHash='';
   pendingRemote=null;conflictRemoteHash='';localEditedDuringInit=false;
@@ -1552,20 +1570,28 @@ function stopSync(){
 }
 async function startSync(user){
   stopSync();
+  const gen=syncGen;
   setStatus('connecting');
   docRef=fb.doc(db,'users',user.uid,'private','state');
   try{
     const first=await fb.getDoc(docRef);
-    if(currentUser&&currentUser.uid===user.uid)handleSnapshot(first);
+    if(gen!==syncGen||!currentUser||currentUser.uid!==user.uid)return;
+    clearRetry();
+    handleSnapshot(first);
     unsubscribe=fb.onSnapshot(docRef,{includeMetadataChanges:true},snap=>{
-      if(currentUser&&currentUser.uid===user.uid)handleSnapshot(snap);
+      if(gen===syncGen&&currentUser&&currentUser.uid===user.uid)handleSnapshot(snap);
     },err=>{
+      if(gen!==syncGen)return;
+      unsubscribe=null;syncReady=false;
       setStatus(navigator.onLine?'error':'offline');
       setMsg(errorText(err),'bad');
+      scheduleRetry();
     });
   }catch(err){
+    if(gen!==syncGen)return;
     setStatus(navigator.onLine?'error':'offline');
     setMsg(errorText(err),'bad');
+    scheduleRetry();
   }
 }
 async function initFirebase(){
@@ -1626,6 +1652,7 @@ els.form.addEventListener('submit',async e=>{
   const email=els.email.value.trim(),password=els.password.value;
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setMsg(t().badEmail,'bad');els.email.focus();return}
   if(password.length<6){setMsg(t().shortPass,'bad');els.password.focus();return}
+  if(!fb||!auth){setMsg(t().loadError,'bad');return}
   setBusy(true);setMsg(t().working);
   try{
     if(mode==='up'){
@@ -1645,6 +1672,7 @@ els.form.addEventListener('submit',async e=>{
 });
 els.google.onclick=async()=>{
   if(busy||!configured)return;
+  if(!fb||!auth){setMsg(t().loadError,'bad');return}
   setBusy(true);setMsg(t().working);
   const provider=new fb.GoogleAuthProvider();
   provider.setCustomParameters({prompt:'select_account'});
@@ -1662,6 +1690,7 @@ els.forgot.onclick=async()=>{
   const email=els.email.value.trim();
   if(!email){setMsg(t().needEmail,'bad');els.email.focus();return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setMsg(t().badEmail,'bad');return}
+  if(!fb||!auth){setMsg(t().loadError,'bad');return}
   setBusy(true);
   try{await fb.sendPasswordResetEmail(auth,email);setMsg(t().resetSent,'ok')}
   catch(err){setMsg(errorText(err),'bad')}
@@ -1669,6 +1698,7 @@ els.forgot.onclick=async()=>{
 };
 els.signOut.onclick=async()=>{
   if(busy||!configured)return;
+  if(!fb||!auth){setMsg(t().loadError,'bad');return}
   setBusy(true);
   try{
     if(isDirty()&&!pendingRemote)await uploadLocal(false);
@@ -1716,7 +1746,7 @@ initFirebase();
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.3.0';
+const APP_VERSION='1.3.1';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};

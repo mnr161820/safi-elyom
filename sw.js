@@ -1,7 +1,7 @@
 /* حاسبة صافي اليوم — Service Worker
    عند إصدار نسخة جديدة: غيّر VERSION هنا، وAPP_VERSION في
    shift-net-calculator.html، وversion في version.json (نفس الرقم في التلاتة). */
-const VERSION = '1.3.0';
+const VERSION = '1.3.1';
 const CACHE = 'shift-net-v' + VERSION;
 const CORE = [
   './shift-net-calculator.html',
@@ -34,6 +34,11 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
+  // طلبات خارج الموقع (Firebase Auth/Firestore وخطوط جوجل) تعدي
+  // من غير تدخل: تخزينها في الكاش ممكن يكسر المزامنة أو يقدّم
+  // ردود قديمة.
+  if (url.origin !== self.location.origin) return;
+
   // فحص التحديث والمانيفست لازم ييجوا من الشبكة دايمًا، مش من الكاش
   // (المانيفست من الكاش كان بيخلي كروم يشوف ألوان التثبيت القديمة الزرقا)
   if (url.pathname.endsWith('/version.json') || url.pathname.endsWith('/sw.js') || url.pathname.endsWith('/manifest.webmanifest')) {
@@ -46,8 +51,12 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       fetch(req)
         .then(res => {
-          const copy = res.clone();
-          caches.open(CACHE).then(cache => cache.put('./shift-net-calculator.html', copy));
+          // نخزن نسخة الأبلكيشن بس؛ صفحة التحويل index.html
+          // ما تتخزنش مكانها عشان الأوفلاين ما يلفش في تحويل.
+          if (url.pathname.endsWith('/shift-net-calculator.html')) {
+            const copy = res.clone();
+            caches.open(CACHE).then(cache => cache.put('./shift-net-calculator.html', copy));
+          }
           return res;
         })
         .catch(() => caches.match('./shift-net-calculator.html'))
