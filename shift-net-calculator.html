@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حاسبة صافي اليوم</title>
-<meta name="theme-color" id="themeColor" content="#0a100d">
+<meta name="theme-color" id="themeColor" content="#070b08">
 <script>
 /* لون شريطي الشاشة فوق وتحت يتبع مظهر الأبلكيشن نفسه من أول لحظة */
 (function(){try{
@@ -14,7 +14,7 @@
   h.dataset.theme=dark?'dark':'light';
   h.dataset.accent=st.accent||'green';
   if(st.lang==='en'){h.lang='en';h.dir='ltr'}
-  var bg=dark?'#0a100d':'#eef2ec';
+  var bg=dark?'#070b08':'#eef2ec';
   h.style.background=bg;
   document.getElementById('themeColor').content=bg;
 }catch(e){}})();
@@ -725,6 +725,114 @@ nav button{transition:background .22s,color .22s,transform .22s var(--glide)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* ── Cyber Lime v1.5.1 — روح تصميم «مستقبلي 3 · سايبر» بشكل عملي خفيف ──
+   أسود/أخضر غامق + لايم صارخ + سماوي خفيف، أرقام بيضاء ضخمة بظل لايم،
+   خطوط قطرية ثابتة. مفيش blur ولا توهج متحرك ولا طبقات تقيلة. */
+:root{--lime:#4d7c0f;--lime-bright:#b8f135;--lime-ink:#16240a;--cyan:#0f766e;--cyan-soft:#d9f5ef}
+html[data-theme="dark"]{
+  --bg:#070b08;--card:#0c130d;--card2:#0a0f0b;--ink:#f4f8ec;--muted:#a9bfa0;--faint:#71856a;
+  --line:#24351f;--input:#080d09;--ph:#44573e;--nav:#0a0f0b;--shadow:rgba(0,0,0,.6);
+  --lime:#b8f135;--cyan:#5eead4;--cyan-soft:#0d2b26;--good:#b8f135;
+}
+html[data-accent="green"]{--accent:#4d7c0f;--accent-soft:#e9f6cf}
+html[data-theme="dark"][data-accent="green"]{--accent:#b8f135;--accent-soft:#1d2c10}
+body{background:
+  repeating-linear-gradient(115deg,transparent 0 46px,rgba(140,200,60,.045) 46px 47px),
+  radial-gradient(90% 40% at 110% -6%,rgba(120,190,50,.16),transparent 60%),
+  radial-gradient(70% 32% at -20% 36%,rgba(94,234,212,.07),transparent 62%),
+  var(--bg)}
+html[data-theme="light"] body{background:
+  repeating-linear-gradient(115deg,transparent 0 46px,rgba(101,163,13,.05) 46px 47px),
+  radial-gradient(90% 40% at 110% -6%,rgba(184,241,53,.28),transparent 60%),
+  var(--bg)}
+body::before{background:radial-gradient(circle,rgba(150,220,60,.4),transparent 65%);opacity:.35}
+body::after{background:radial-gradient(circle,rgba(94,234,212,.28),transparent 65%);opacity:.3}
+
+/* الترويسة */
+.mark{background:var(--lime-bright);color:var(--lime-ink);box-shadow:none;border-radius:13px}
+.brand .t{font-size:15.5px;white-space:nowrap}
+.settings-btn.active{background:var(--lime-bright);color:var(--lime-ink)}
+.account-chip.signed{color:var(--lime);border-color:color-mix(in srgb,var(--lime) 55%,var(--line))}
+.account-avatar{background:var(--lime-bright);color:var(--lime-ink);box-shadow:none}
+
+/* الهيرو: رقم ضخم مفتوح على الخلفية زي الموك أب، من غير كارت تقيل */
+.hero{background:transparent;box-shadow:none;border-radius:0;padding:6px 4px 2px;overflow:visible}
+.hero::before,.hero::after,.hero .glow,.hero .orbit{display:none}
+.eyebrow{color:var(--lime);font-size:13.5px;font-weight:700}
+.eyebrow::before{background:var(--lime-bright)}
+.hero .total{font-size:clamp(54px,15.5vw,70px);line-height:1.04;margin-top:4px;
+  background:none;-webkit-background-clip:border-box;background-clip:border-box;
+  color:#fff;-webkit-text-fill-color:#fff;text-shadow:.055em .055em 0 rgba(126,196,38,.55)}
+html[data-theme="light"] .hero .total{color:#14240c;-webkit-text-fill-color:#14240c;
+  text-shadow:.055em .055em 0 rgba(163,230,53,.7)}
+.hero .total small{color:var(--lime);-webkit-text-fill-color:var(--lime);font-size:16px;font-weight:700}
+.eye-btn{border-color:color-mix(in srgb,var(--lime) 60%,transparent);background:transparent;color:var(--lime)}
+.hero-stats{margin-top:18px}
+.hstat{background:linear-gradient(150deg,#c6f65a,#a3e635);border:0;border-radius:24px;
+  padding:16px 20px 13px;color:var(--lime-ink)}
+.hstat .v{font-size:32px}
+.hstat .v small{color:rgba(22,36,10,.65)}
+.hstat .k{color:rgba(22,36,10,.75);font-size:13px;font-weight:700;margin-top:2px}
+
+/* الصفحات والكروت */
+.pages{margin-top:30px}
+.page-head .idx{color:var(--lime)}
+.page-head h2{font-size:29px}
+.page-head .rule{background:linear-gradient(90deg,var(--lime-bright),var(--line))}
+.card{border-color:color-mix(in srgb,var(--lime) 26%,var(--line));border-radius:28px}
+.income-panel{border-color:color-mix(in srgb,var(--lime) 30%,var(--line));background:var(--card2);box-shadow:none}
+.income-title::before{background:var(--lime-bright);box-shadow:none}
+.income-goal{background:var(--cyan-soft);border:0;color:var(--cyan)}
+.income-goal .k,.income-goal .v small{color:var(--cyan)}
+
+/* التقويم: شغل لايم ممتلئ، إجازة أزرق زي ما هي */
+.day{border-radius:16px}
+.day.work,html[data-theme="dark"] .day.work{background:var(--lime-bright);color:var(--lime-ink);box-shadow:none;font-weight:800}
+.day.today,.day.work.today,.day.off.today{box-shadow:inset 0 0 0 2px var(--card),inset 0 0 0 4px var(--ink)}
+.legend .w{background:var(--lime-bright)}
+.day-status .sw.work{background:var(--lime-bright)}
+.cal-head .month{font-size:22px}
+
+/* خانات وأزرار وشريط تقدم */
+.field input:focus,.debt input:focus{border-color:var(--lime);box-shadow:0 0 0 4px color-mix(in srgb,var(--lime-bright) 26%,transparent)}
+.bar i{background:linear-gradient(90deg,var(--lime-bright),var(--cyan))}
+.btn{background:var(--lime-bright);color:var(--lime-ink);box-shadow:none;font-weight:800}
+.btn.ghost{background:var(--cyan-soft);color:var(--cyan)}
+.tile{border-color:color-mix(in srgb,var(--lime) 20%,var(--line))}
+.tile.wide{background:linear-gradient(150deg,#c6f65a,#a3e635);color:var(--lime-ink)}
+.tile.wide .k{color:rgba(22,36,10,.75)}
+.tile.wide .v small{color:rgba(22,36,10,.65)}
+.big{text-shadow:.05em .05em 0 rgba(126,196,38,.45)}
+.big small{color:var(--lime)}
+.diff.good{color:var(--lime-ink);background:var(--lime-bright)}
+.wday.today .d{color:var(--lime)}
+
+/* إعدادات وحساب */
+.seg button.on{background:var(--lime-bright);color:var(--lime-ink);box-shadow:none}
+.toggle.on{background:var(--lime-bright)}
+.toggle.on i{background:var(--lime-ink)}
+.auth-card{border-color:color-mix(in srgb,var(--lime) 30%,var(--line))}
+.auth-kicker{color:var(--lime)}
+.auth-tabs button.on{background:var(--lime-bright);color:var(--lime-ink);box-shadow:none}
+.auth-link{color:var(--lime)}
+
+/* التنقل السفلي: أسود بحد لايم، والنشط لايم */
+nav{border-color:color-mix(in srgb,var(--lime) 34%,var(--line));border-radius:28px}
+nav button.active,html[data-theme="dark"] nav button.active{background:var(--lime-bright);color:var(--lime-ink);box-shadow:none;border-radius:20px}
+
+/* واجهة الدخول بنفس الروح */
+#splash{background:
+  repeating-linear-gradient(115deg,transparent 0 46px,rgba(140,200,60,.06) 46px 47px),
+  radial-gradient(90% 60% at 85% -10%,rgba(150,220,60,.22),transparent 55%),
+  linear-gradient(160deg,#0c1a0c,#050805 70%)}
+.splash-mark{background:var(--lime-bright);box-shadow:none}
+.splash-mark svg{stroke:var(--lime-ink)}
+.splash-orbit::before{border-color:rgba(184,241,53,.55)}
+.splash-orbit::after{border-color:rgba(94,234,212,.4)}
+.splash-orbit i{background:var(--lime-bright);box-shadow:none}
+.splash-orbit b{background:var(--cyan);box-shadow:none}
+.splash-line i{background:linear-gradient(90deg,var(--lime-bright),var(--cyan))}
 </style>
 </head>
 <body>
@@ -2259,7 +2367,7 @@ else setTimeout(initFirebase,900);
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.5.0';
+const APP_VERSION='1.5.1';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};
