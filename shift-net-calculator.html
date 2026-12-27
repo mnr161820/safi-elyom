@@ -937,6 +937,15 @@ nav button svg{width:24px;height:24px}
 nav button.active,html[data-theme="dark"] nav button.active{flex:2.6;background:var(--lime-bright);
   color:var(--lime-ink);border-radius:19px;font-size:17px;font-weight:800;padding-inline:10px}
 nav button.active svg{display:none}
+/* ── اتجاه الحركة v1.5.4 — يمين = لقدام، شمال = لورا (طلب زياد) ──
+   السحب يمين يجيب الصفحة اللي جاية من الشمال ماشية يمين مع صباعك،
+   والسحب شمال يرجع بالصفحة اللي فاتت من اليمين ماشية شمال.
+   مفيش عكس حسب اللغة: الاتجاه فيزيائي ثابت عربي وإنجليزي. */
+html[dir="ltr"] .page.enter-f,html[dir="rtl"] .page.enter-f{animation-name:enterF3}
+html[dir="ltr"] .page.enter-b,html[dir="rtl"] .page.enter-b{animation-name:enterB3}
+/* سهمين التقويم: الشمال ‹ = الشهر اللي فات، اليمين › = الشهر اللي جاي،
+   بنفس الترتيب البصري في العربي والإنجليزي */
+.cal-head{direction:ltr;justify-content:flex-start}
 </style>
 </head>
 <body class="on-cal">
@@ -977,9 +986,9 @@ nav button.active svg{display:none}
       <div class="page-head"><span class="idx">01</span><h2 id="calMonthTitle">التقويم والدخل</h2><span class="cal-side" data-i18n="workDays">أيام الشغل</span></div><div class="cal-rule"></div>
       <div class="card">
         <div class="cal-head">
-          <button class="arrow" id="prevM" aria-label="الشهر اللي فات">›</button>
+          <button class="arrow" id="prevM" aria-label="الشهر اللي فات">‹</button>
           <div class="month" id="monthName"></div>
-          <button class="arrow" id="nextM" aria-label="الشهر اللي جاي">‹</button>
+          <button class="arrow" id="nextM" aria-label="الشهر اللي جاي">›</button>
         </div>
         <div class="week" id="week"></div>
         <div class="grid" id="grid"></div>
@@ -1352,10 +1361,10 @@ addEventListener('touchend',e=>{
   const pg=activePage();
   if(pg&&dragging){
     pg.classList.remove('dragging');
-    if(Math.abs(dx)>70){pg.style.transform='';pg.style.opacity='';go(cur+(dx>0?-1:1));dragging=false;return}
+    if(Math.abs(dx)>70){pg.style.transform='';pg.style.opacity='';go(cur+(dx>0?1:-1));dragging=false;return}
     pg.classList.add('snapback'); pg.style.transform=''; pg.style.opacity='';
     setTimeout(()=>pg.classList.remove('snapback'),580);
-  }else if(Math.abs(dx)>70&&!e.target.closest('input,nav,#authGate')) go(cur+(dx>0?-1:1));
+  }else if(Math.abs(dx)>70&&!e.target.closest('input,nav,#authGate')) go(cur+(dx>0?1:-1));
   dragging=false;
 },{passive:true});
 
@@ -1824,8 +1833,8 @@ function applyLang(){
   document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=I18N[l][el.dataset.i18n]});
   const sb=$('settingsBtn'); if(sb){sb.setAttribute('aria-label',I18N[l].settings);sb.title=I18N[l].settings}
   document.querySelectorAll('#segLang button').forEach(b=>b.classList.toggle('on',b.dataset.v===l));
-  $('prevM').textContent=l==='en'?'‹':'›';
-  $('nextM').textContent=l==='en'?'›':'‹';
+  $('prevM').textContent='‹';
+  $('nextM').textContent='›';
   renderNav(); renderCal(); renderDebts(); renderEye(); calc();
   window.dispatchEvent(new CustomEvent('safi:lang'));
 }
@@ -2491,7 +2500,7 @@ else setTimeout(initFirebase,900);
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.5.3';
+const APP_VERSION='1.5.4';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};
