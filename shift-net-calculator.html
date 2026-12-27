@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>حاسبة صافي اليوم</title>
+<title>NETORA</title>
 <meta name="theme-color" id="themeColor" content="#0b1220">
 <script>
 /* لون شريطي الشاشة فوق وتحت يتبع مظهر الأبلكيشن نفسه من أول لحظة */
@@ -16,9 +16,9 @@
   var h=document.documentElement;
   h.dataset.theme=dark?'dark':'light';
   h.dataset.accent=st.accent||'green';
-  h.dataset.skin=['original','cyber','orbital','pearl','plasma','neon'].includes(st.skin)?st.skin:'orbital';
+  h.dataset.skin=st.ironV180===true&&['original','cyber','orbital','pearl','plasma','neon','iron'].includes(st.skin)?st.skin:'iron';
   if(st.lang==='en'){h.lang='en';h.dir='ltr'}
-  var bgs={original:['#0a100d','#eef2ec'],cyber:['#070b08','#eef2ec'],orbital:['#0b1220','#eef4f8'],pearl:['#0d1526','#eef2f8'],plasma:['#02120c','#e9f6ef'],neon:['#0d0618','#f5eefc']};var pair=bgs[h.dataset.skin]||bgs.orbital;var bg=dark?pair[0]:pair[1];
+  var bgs={original:['#0a100d','#eef2ec'],cyber:['#070b08','#eef2ec'],orbital:['#0b1220','#eef4f8'],pearl:['#0d1526','#eef2f8'],plasma:['#02120c','#e9f6ef'],neon:['#0d0618','#f5eefc'],iron:['#0c0e11','#eceff2']};var pair=bgs[h.dataset.skin]||bgs.orbital;var bg=dark?pair[0]:pair[1];
   h.style.background=bg;
   document.getElementById('themeColor').content=bg;
 }catch(e){}})();
@@ -26,7 +26,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="صافي اليوم">
+<meta name="apple-mobile-web-app-title" content="NETORA">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1674,12 +1674,559 @@ html[data-skin="neon"] .splash-mark{background:linear-gradient(135deg,#ec4899,#a
   html[data-skin="pearl"] .hero{padding:20px 18px 18px}
 }
 
+
+/* ── NETORA IRON v1.8.0 — ديزاين حديد: ستيل مصقول + نار ذهبية ── */
+
+/* ── Orbital Hologram v1.5.5 — تصميم كلود «مداري هولوغرام» اللي اختاره زياد ──
+   كحلي فضائي + حلقة تقدم نعناعي/سماوي حوالين الباقي + كبسولة المطلوب
+   النهاردة + نقاط مدار ثابتة. خفيف: مفيش blur ولا حركات لا نهائية. */
+html[data-skin="iron"]{--mint:#0d9464;--mint-bright:#2ee6a8;--sky:#0284c7}
+
+html[data-skin="iron"][data-theme="dark"]{
+  --bg:#050b18;--card:#0a1428;--card2:#081020;--ink:#f2f7ff;--muted:#a9bcd8;--faint:#6d82a3;
+  --line:#1c2f4d;--input:#060e1e;--ph:#43597a;--nav:#0a1428;--shadow:rgba(0,0,0,.6);
+  --mint:#2ee6a8;--sky:#38bdf8;--good:#2ee6a8;--lime:#2ee6a8;--cyan:#38bdf8;--cyan-soft:#0b2436;
+}
+
+html[data-skin="iron"][data-accent="green"]{--accent:#0d9464;--accent-soft:#d9f7ea}
+
+html[data-skin="iron"][data-theme="dark"][data-accent="green"]{--accent:#2ee6a8;--accent-soft:#0b2e22}
+
+html[data-skin="iron"] body{background:
+  radial-gradient(1.5px 1.5px at 12% 8%,rgba(255,255,255,.55),transparent 60%),
+  radial-gradient(1px 1px at 82% 14%,rgba(255,255,255,.4),transparent 60%),
+  radial-gradient(1.5px 1.5px at 64% 4%,rgba(255,255,255,.35),transparent 60%),
+  radial-gradient(1px 1px at 30% 42%,rgba(255,255,255,.3),transparent 60%),
+  radial-gradient(1.5px 1.5px at 92% 55%,rgba(255,255,255,.3),transparent 60%),
+  radial-gradient(85% 42% at 0% 0%,rgba(56,130,246,.28),transparent 62%),
+  radial-gradient(75% 38% at 100% 30%,rgba(46,230,168,.14),transparent 62%),
+  linear-gradient(175deg,#071228 0%,#050b18 55%,#04070f 100%)}
+
+html[data-skin="iron"][data-theme="light"] body{background:
+  radial-gradient(85% 42% at 0% 0%,rgba(125,211,252,.45),transparent 62%),
+  radial-gradient(75% 38% at 100% 30%,rgba(110,231,183,.4),transparent 62%),
+  linear-gradient(175deg,#eef6ff,#e6f2ec 70%)}
+
+html[data-skin="iron"] body::before{background:radial-gradient(circle,rgba(56,189,248,.35),transparent 65%);opacity:.3}
+
+html[data-skin="iron"] body::after{background:radial-gradient(circle,rgba(46,230,168,.3),transparent 65%);opacity:.28}
+
+html[data-skin="iron"] .mark{background:linear-gradient(140deg,#2ee6a8,#38bdf8);color:#04231a;box-shadow:none}
+
+html[data-skin="iron"] .brand .t b{color:var(--mint)}
+
+html[data-skin="iron"] .cyber-badge{background:transparent;color:var(--mint);border:1.5px solid color-mix(in srgb,var(--mint) 55%,transparent);
+  transform:none;border-radius:99px;padding:8px 16px;font-size:13.5px}
+
+html[data-skin="iron"] .settings-btn.active{background:var(--mint-bright);color:#04231a}
+
+html[data-skin="iron"] .account-avatar{background:linear-gradient(140deg,#2ee6a8,#38bdf8);color:#04231a}
+
+/* الهيرو المداري */
+html[data-skin="iron"] .hero{position:relative;padding:8px 0 0;text-align:center}
+
+html[data-skin="iron"] .hero .eye-btn{position:absolute;top:2px;inset-inline-end:2px;z-index:3;
+  border-color:color-mix(in srgb,var(--mint) 55%,transparent);color:var(--mint);background:transparent}
+
+html[data-skin="iron"] .orb-ring{position:relative;width:min(88vw,350px);aspect-ratio:1;margin:6px auto 0}
+
+html[data-skin="iron"] .orb-ring::before,html[data-skin="iron"] .orb-ring::after{content:"";position:absolute;inset:6% -9%;border-radius:50%;
+  border:1px solid rgba(56,189,248,.28);transform:rotate(-14deg);pointer-events:none}
+
+html[data-skin="iron"] .orb-ring::after{inset:10% -6%;border-color:rgba(46,230,168,.22);transform:rotate(10deg)}
+
+html[data-skin="iron"][data-theme="light"] .orb-ring::before{border-color:rgba(2,132,199,.3)}
+
+html[data-skin="iron"][data-theme="light"] .orb-ring::after{border-color:rgba(13,148,100,.3)}
+
+html[data-skin="iron"] .orb-svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+
+html[data-skin="iron"] .orb-track{fill:rgba(8,18,38,.72);stroke:rgba(125,180,230,.16);stroke-width:17}
+
+html[data-skin="iron"][data-theme="light"] .orb-track{fill:rgba(255,255,255,.75);stroke:rgba(2,132,199,.14)}
+
+html[data-skin="iron"] .orb-arc{fill:none;stroke:url(#orbGrad);stroke-width:17;stroke-linecap:round;
+  transition:stroke-dashoffset .7s var(--glide)}
+
+html[data-skin="iron"] .orb-tip{fill:#fff;stroke:#2ee6a8;stroke-width:4;transition:cx .7s var(--glide),cy .7s var(--glide),opacity .3s}
+
+html[data-skin="iron"] .orb-core{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 12%}
+
+html[data-skin="iron"] .hero .eyebrow{justify-content:center;color:var(--muted);font-size:16px;font-weight:600}
+
+html[data-skin="iron"] .hero .total{font-size:clamp(56px,16.5vw,76px);font-weight:800;letter-spacing:-.02em;line-height:1.05;
+  color:#fff;-webkit-text-fill-color:#fff;text-shadow:none;margin:0}
+
+html[data-skin="iron"][data-theme="light"] .hero .total{color:#0a1c33;-webkit-text-fill-color:#0a1c33;text-shadow:none}
+
+html[data-skin="iron"] .orb-from{color:var(--muted);font-size:15px;font-weight:600}
+
+html[data-skin="iron"] .orb-paid{color:var(--mint);font-size:19px;font-weight:800;margin-top:10px}
+
+/* كبسولة المطلوب النهاردة */
+html[data-skin="iron"] .today-capsule{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  margin:26px 2px 0;padding:20px 26px;border-radius:99px;text-align:start;
+  background:linear-gradient(160deg,#0d1d3d,#081426 75%);
+  border:1.5px solid color-mix(in srgb,var(--mint) 45%,transparent)}
+
+html[data-skin="iron"][data-theme="light"] .today-capsule{background:linear-gradient(160deg,#0d2b4d,#081c33);border-color:rgba(46,230,168,.5)}
+
+html[data-skin="iron"] .tc-k{color:#c7d7f2;font-size:16px;font-weight:600}
+
+html[data-skin="iron"] .tc-badge{display:inline-block;margin-top:8px;padding:5px 16px;border-radius:99px;
+  background:rgba(46,230,168,.16);color:#2ee6a8;font-weight:800;font-size:14.5px}
+
+html[data-skin="iron"] .tc-badge.off{background:rgba(96,165,250,.18);color:#7db4fb}
+
+html[data-skin="iron"] .tc-badge.none{background:rgba(169,188,216,.16);color:#a9bcd8}
+
+html[data-skin="iron"] .tc-v{color:#fff;font-size:clamp(46px,13vw,60px);font-weight:800;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+
+html[data-skin="iron"] .tc-v small{display:block;text-align:center;color:#a9bcd8;font-size:14px;font-weight:600;margin-top:4px;letter-spacing:0}
+
+html[data-skin="iron"] .hero-pills{margin-top:16px}
+
+html[data-skin="iron"] .hpill{border-color:color-mix(in srgb,var(--mint) 40%,transparent);background:rgba(10,22,44,.55);color:var(--mint)}
+
+html[data-skin="iron"][data-theme="light"] .hpill{background:rgba(255,255,255,.7)}
+
+/* الصفحات والكروت */
+html[data-skin="iron"] .pages{margin-top:36px}
+
+html[data-skin="iron"] .page-head .idx{color:var(--mint)}
+
+html[data-skin="iron"] .page-head .rule{background:linear-gradient(90deg,var(--mint-bright),var(--line))}
+
+html[data-skin="iron"] .page[data-page="cal"] .page-head .cal-side{color:var(--mint)}
+
+html[data-skin="iron"] .page[data-page="cal"] .cal-rule{background:linear-gradient(90deg,transparent,var(--mint-bright) 55%,var(--mint-bright))}
+
+html[data-skin="iron"][dir="rtl"] .page[data-page="cal"] .cal-rule{background:linear-gradient(-90deg,transparent,var(--mint-bright) 55%,var(--mint-bright))}
+
+html[data-skin="iron"] .card{border-color:color-mix(in srgb,var(--mint) 24%,var(--line))}
+
+html[data-skin="iron"] .income-panel{border-color:color-mix(in srgb,var(--mint) 28%,var(--line))}
+
+html[data-skin="iron"] .income-title::before{background:var(--mint-bright)}
+
+html[data-skin="iron"] .income-goal{background:var(--cyan-soft);color:var(--sky)}
+
+html[data-skin="iron"] .income-goal .k,html[data-skin="iron"] .income-goal .v small{color:var(--sky)}
+
+/* التقويم: أيام دوائر، شغل نعناعي وإجازة أزرق */
+html[data-skin="iron"] .grid{gap:7px}
+
+html[data-skin="iron"] .day{aspect-ratio:1;border-radius:50%;font-size:16.5px;background:transparent;
+  border:1.5px solid var(--line);color:var(--ink)}
+
+html[data-skin="iron"][data-theme="light"] .day{background:rgba(255,255,255,.6)}
+
+html[data-skin="iron"] .day.work{background:rgba(46,230,168,.14);border-color:var(--mint-bright);color:var(--mint);box-shadow:none}
+
+html[data-skin="iron"] .day.off{background:rgba(96,165,250,.1);border-color:rgba(96,165,250,.7);color:#7db4fb}
+
+html[data-skin="iron"] .day.today,html[data-skin="iron"] .day.work.today,html[data-skin="iron"] .day.off.today{background:var(--mint-bright);border-color:var(--mint-bright);
+  color:#04231a;box-shadow:0 0 22px rgba(46,230,168,.45)}
+
+html[data-skin="iron"] .day .dot{background:var(--sky)}
+
+html[data-skin="iron"] .day.today .dot{background:#04231a}
+
+html[data-skin="iron"] .legend .w{background:var(--mint-bright)}
+
+html[data-skin="iron"] .day-status .sw.work{background:var(--mint-bright)}
+
+html[data-skin="iron"] .arrow{border-color:color-mix(in srgb,var(--mint) 40%,var(--line));color:var(--mint)}
+
+/* أزرار وخانات */
+html[data-skin="iron"] .field input:focus,html[data-skin="iron"] .debt input:focus{border-color:var(--mint);box-shadow:0 0 0 4px color-mix(in srgb,var(--mint-bright) 24%,transparent)}
+
+html[data-skin="iron"] .bar i{background:linear-gradient(90deg,var(--mint-bright),var(--sky))}
+
+html[data-skin="iron"] .btn{background:linear-gradient(140deg,#2ee6a8,#22c7c0);color:#04231a;box-shadow:none;font-weight:800}
+
+html[data-skin="iron"] .btn.ghost{background:var(--cyan-soft);color:var(--sky)}
+
+html[data-skin="iron"] .tile{border-color:color-mix(in srgb,var(--mint) 20%,var(--line))}
+
+html[data-skin="iron"] .tile.wide{background:linear-gradient(150deg,#0d3d2c,#0a2a3d);color:#eafff5}
+
+html[data-skin="iron"] .tile.wide .k{color:rgba(234,255,245,.7)}
+
+html[data-skin="iron"] .tile.wide .v small{color:rgba(234,255,245,.6)}
+
+html[data-skin="iron"] .big{text-shadow:none}
+
+html[data-skin="iron"] .big small{color:var(--mint)}
+
+html[data-skin="iron"] .diff.good{color:#04231a;background:var(--mint-bright)}
+
+html[data-skin="iron"] .wday.today .d{color:var(--mint)}
+
+html[data-skin="iron"] .seg button.on{background:var(--mint-bright);color:#04231a;box-shadow:none}
+
+html[data-skin="iron"] .toggle.on{background:var(--mint-bright)}
+
+html[data-skin="iron"] .toggle.on i{background:#04231a}
+
+html[data-skin="iron"] .auth-card{border-color:color-mix(in srgb,var(--mint) 30%,var(--line))}
+
+html[data-skin="iron"] .auth-kicker{color:var(--mint)}
+
+html[data-skin="iron"] .auth-tabs button.on{background:var(--mint-bright);color:#04231a;box-shadow:none}
+
+html[data-skin="iron"] .auth-link{color:var(--mint)}
+
+/* التنقل: كبسولة عائمة كحلية، النشط نعناعي */
+html[data-skin="iron"] nav{background:#0a162e;border:1.5px solid color-mix(in srgb,var(--mint) 30%,var(--line));
+  border-radius:99px;padding:8px}
+
+html[data-skin="iron"][data-theme="light"] nav{background:#0a1c33}
+
+html[data-skin="iron"] nav button{color:#93a9c9;padding:11px 0}
+
+html[data-skin="iron"] nav button.active,html[data-skin="iron"][data-theme="dark"] nav button.active{flex:1.5;background:rgba(46,230,168,.16);
+  color:var(--mint-bright);border:1.5px solid color-mix(in srgb,var(--mint) 60%,transparent);
+  border-radius:99px;font-size:13px;font-weight:800}
+
+html[data-skin="iron"] nav button.active svg{display:block}
+
+html[data-skin="iron"] #splash{background:radial-gradient(80% 55% at 85% -10%,rgba(56,130,246,.35),transparent 55%),
+  radial-gradient(70% 45% at 10% 90%,rgba(46,230,168,.2),transparent 55%),
+  linear-gradient(165deg,#071228,#04070f 75%)}
+
+html[data-skin="iron"] .splash-mark{background:linear-gradient(140deg,#2ee6a8,#38bdf8);box-shadow:none}
+
+html[data-skin="iron"] .splash-mark svg{stroke:#04231a}
+
+html[data-skin="iron"] .splash-orbit::before{border-color:rgba(46,230,168,.55)}
+
+html[data-skin="iron"] .splash-orbit::after{border-color:rgba(56,189,248,.45)}
+
+html[data-skin="iron"] .splash-orbit i{background:var(--mint-bright)}
+
+html[data-skin="iron"] .splash-orbit b{background:var(--sky)}
+
+html[data-skin="iron"] .splash-line i{background:linear-gradient(90deg,var(--mint-bright),var(--sky))}
+
+
+/* ── تظبيط ألوان مداري v1.6.0 — مريحة وواضحة غامق وفاتح ──
+   شيلنا النيون الصارخ والأسود التقيل: كحلي هادي، نعناعي/أزرق
+   أهدى، نصوص أوضح، وفاتح نظيف بنفس الروح. */
+html[data-skin="iron"]{--mint:#0f766e;--mint-bright:#34d399;--sky:#2563eb}
+
+html[data-skin="iron"][data-theme="dark"]{
+  --bg:#0b1220;--card:#121e33;--card2:#0f1a2c;--ink:#eef4ff;--muted:#b8c7dd;--faint:#8fa3bf;
+  --line:#263855;--input:#0d1729;--ph:#7186a3;--nav:#101c30;--shadow:rgba(2,6,16,.55);
+  --mint:#5eead4;--mint-bright:#34d399;--lime-bright:#34d399;--lime-ink:#06251a;--sky:#7db4fb;--good:#34d399;--lime:#5eead4;--cyan:#7db4fb;--cyan-soft:#13263f;
+  --accent:#5eead4;--accent-soft:#12312b;
+}
+
+html[data-skin="iron"][data-theme="dark"][data-accent="green"]{--accent:#5eead4;--accent-soft:#12312b}
+
+html[data-skin="iron"][data-theme="light"]{
+  --bg:#eef4f8;--card:#ffffff;--card2:#f2f7fa;--ink:#10233b;--muted:#4d647c;--faint:#7d93a9;
+  --line:#d7e3ee;--input:#f2f7fa;--ph:#9db2c5;--nav:#ffffff;--shadow:rgba(16,42,72,.16);
+  --mint:#0f766e;--mint-bright:#10b981;--lime-bright:#10b981;--lime-ink:#ffffff;--sky:#2563eb;--good:#0f766e;--lime:#0f766e;--cyan:#2563eb;--cyan-soft:#e3eefc;
+  --accent:#0f766e;--accent-soft:#dff3ec;
+}
+
+html[data-skin="iron"][data-accent="green"]{--accent:#0f766e;--accent-soft:#dff3ec}
+
+html[data-skin="iron"] body{background:
+  radial-gradient(1.5px 1.5px at 12% 8%,rgba(255,255,255,.35),transparent 60%),
+  radial-gradient(1px 1px at 82% 14%,rgba(255,255,255,.28),transparent 60%),
+  radial-gradient(1.5px 1.5px at 64% 4%,rgba(255,255,255,.24),transparent 60%),
+  radial-gradient(85% 42% at 0% 0%,rgba(96,165,250,.16),transparent 62%),
+  radial-gradient(75% 38% at 100% 30%,rgba(52,211,153,.09),transparent 62%),
+  linear-gradient(175deg,#0e1830 0%,#0b1220 55%,#0a101d 100%)}
+
+html[data-skin="iron"][data-theme="light"] body{background:
+  radial-gradient(85% 42% at 0% 0%,rgba(147,197,253,.35),transparent 62%),
+  radial-gradient(75% 38% at 100% 30%,rgba(110,231,183,.28),transparent 62%),
+  linear-gradient(175deg,#f4f8fb,#e8f1f5 70%)}
+
+html[data-skin="iron"] body::before{background:radial-gradient(circle,rgba(96,165,250,.22),transparent 65%);opacity:.25}
+
+html[data-skin="iron"] body::after{background:radial-gradient(circle,rgba(52,211,153,.18),transparent 65%);opacity:.22}
+
+html[data-skin="iron"] .mark{background:linear-gradient(140deg,#34d399,#60a5fa);color:#06251a}
+
+html[data-skin="iron"] .account-avatar{background:linear-gradient(140deg,#34d399,#60a5fa);color:#06251a}
+
+html[data-skin="iron"] .settings-btn.active{background:#34d399;color:#06251a}
+
+html[data-skin="iron"] .cyber-badge{border-color:color-mix(in srgb,var(--mint) 45%,transparent)}
+
+html[data-skin="iron"] .hero .eye-btn{border-color:color-mix(in srgb,var(--mint) 45%,transparent)}
+
+html[data-skin="iron"] .orb-ring::before{border-color:rgba(96,165,250,.22)}
+
+html[data-skin="iron"] .orb-ring::after{border-color:rgba(52,211,153,.18)}
+
+html[data-skin="iron"][data-theme="light"] .orb-ring::before{border-color:rgba(37,99,235,.25)}
+
+html[data-skin="iron"][data-theme="light"] .orb-ring::after{border-color:rgba(15,118,110,.25)}
+
+html[data-skin="iron"] .orb-track{fill:rgba(13,24,44,.66);stroke:rgba(148,184,230,.18)}
+
+html[data-skin="iron"][data-theme="light"] .orb-track{fill:rgba(255,255,255,.82);stroke:rgba(37,99,235,.16)}
+
+html[data-skin="iron"] .orb-tip{stroke:#34d399}
+
+html[data-skin="iron"] .hero .total{color:#f4f8ff;-webkit-text-fill-color:#f4f8ff}
+
+html[data-skin="iron"][data-theme="light"] .hero .total{color:#10233b;-webkit-text-fill-color:#10233b}
+
+html[data-skin="iron"] .today-capsule{background:linear-gradient(160deg,#152741,#101e33 75%);border-color:rgba(52,211,153,.38)}
+
+html[data-skin="iron"][data-theme="light"] .today-capsule{background:linear-gradient(160deg,#17365c,#102a47);border-color:rgba(52,211,153,.45)}
+
+html[data-skin="iron"] .tc-k{color:#d3e2f5}
+
+html[data-skin="iron"] .tc-badge{background:rgba(52,211,153,.18);color:#6ee7b7}
+
+html[data-skin="iron"] .tc-badge.off{background:rgba(96,165,250,.2);color:#93c5fd}
+
+html[data-skin="iron"] .tc-badge.none{background:rgba(184,199,221,.18);color:#c3d2e6}
+
+html[data-skin="iron"] .tc-v small{color:#b8c7dd}
+
+html[data-skin="iron"] .hpill{border-color:rgba(52,211,153,.32);background:rgba(18,30,51,.72);color:#6ee7b7}
+
+html[data-skin="iron"][data-theme="light"] .hpill{background:rgba(255,255,255,.85);color:#0f766e;border-color:rgba(15,118,110,.3)}
+
+html[data-skin="iron"] .card{border-color:color-mix(in srgb,var(--mint) 18%,var(--line))}
+
+html[data-skin="iron"] .income-panel{border-color:color-mix(in srgb,var(--mint) 22%,var(--line))}
+
+html[data-skin="iron"] .day{border-color:var(--line)}
+
+html[data-skin="iron"][data-theme="light"] .day{background:rgba(255,255,255,.75)}
+
+html[data-skin="iron"] .day.work{background:rgba(52,211,153,.18);border-color:#34d399;color:#6ee7b7}
+
+html[data-skin="iron"][data-theme="light"] .day.work{background:#d9f5e8;border-color:#10b981;color:#065f46}
+
+html[data-skin="iron"] .day.off{background:rgba(96,165,250,.14);border-color:rgba(125,180,251,.65);color:#93c5fd}
+
+html[data-skin="iron"][data-theme="light"] .day.off{background:#e3eefc;border-color:#93c5fd;color:#1d4ed8}
+
+html[data-skin="iron"] .day.today,html[data-skin="iron"] .day.work.today,html[data-skin="iron"] .day.off.today{background:#34d399;border-color:#34d399;color:#06251a;box-shadow:0 0 16px rgba(52,211,153,.3)}
+
+html[data-skin="iron"][data-theme="light"] .day.today,html[data-skin="iron"][data-theme="light"] .day.work.today,html[data-skin="iron"][data-theme="light"] .day.off.today{background:#10b981;border-color:#10b981;color:#ffffff;box-shadow:0 6px 16px -8px rgba(16,185,129,.7)}
+
+html[data-skin="iron"] .day.today .dot{background:#06251a}
+
+html[data-skin="iron"][data-theme="light"] .day.today .dot{background:#ffffff}
+
+html[data-skin="iron"] .legend .w,html[data-skin="iron"] .day-status .sw.work{background:#34d399}
+
+html[data-skin="iron"][data-theme="light"] .legend .w,html[data-skin="iron"][data-theme="light"] .day-status .sw.work{background:#10b981}
+
+html[data-skin="iron"] .legend .o,html[data-skin="iron"] .day-status .sw.off{background:rgba(96,165,250,.2);box-shadow:inset 0 0 0 1.5px rgba(125,180,251,.65)}
+
+html[data-skin="iron"][data-theme="light"] .legend .o,html[data-skin="iron"][data-theme="light"] .day-status .sw.off{background:#e3eefc;box-shadow:inset 0 0 0 1.5px #93c5fd}
+
+html[data-skin="iron"] .arrow{border-color:color-mix(in srgb,var(--mint) 35%,var(--line))}
+
+html[data-skin="iron"] .btn{background:linear-gradient(140deg,#34d399,#2dd4bf);color:#06251a}
+
+html[data-skin="iron"][data-theme="light"] .btn{background:linear-gradient(140deg,#10b981,#0d9488);color:#ffffff}
+
+html[data-skin="iron"] .tile{border-color:color-mix(in srgb,var(--mint) 16%,var(--line))}
+
+html[data-skin="iron"] .tile.wide{background:linear-gradient(150deg,#123c31,#12314a);color:#eafff5}
+
+html[data-skin="iron"][data-theme="light"] .tile.wide{background:linear-gradient(150deg,#0f766e,#1e4a7a);color:#ffffff}
+
+html[data-skin="iron"] .diff.good{background:#34d399;color:#06251a}
+
+html[data-skin="iron"][data-theme="light"] .diff.good{background:#d9f5e8;color:#065f46}
+
+html[data-skin="iron"] .seg button.on{background:#34d399;color:#06251a}
+
+html[data-skin="iron"][data-theme="light"] .seg button.on{background:#10b981;color:#ffffff}
+
+html[data-skin="iron"] .toggle.on{background:#34d399}
+
+html[data-skin="iron"][data-theme="light"] .toggle.on{background:#10b981}
+
+html[data-skin="iron"] .auth-tabs button.on{background:#34d399;color:#06251a}
+
+html[data-skin="iron"][data-theme="light"] .auth-tabs button.on{background:#10b981;color:#ffffff}
+
+html[data-skin="iron"] nav{background:#101c30;border-color:rgba(52,211,153,.26)}
+
+html[data-skin="iron"][data-theme="light"] nav{background:#ffffff;border-color:#d7e3ee;box-shadow:0 18px 36px -22px rgba(16,42,72,.35)}
+
+html[data-skin="iron"] nav button{color:#a8bad2}
+
+html[data-skin="iron"][data-theme="light"] nav button{color:#5b748e}
+
+html[data-skin="iron"] nav button.active,html[data-skin="iron"][data-theme="dark"] nav button.active{background:rgba(52,211,153,.18);color:#6ee7b7;border-color:rgba(52,211,153,.45)}
+
+html[data-skin="iron"][data-theme="light"] nav button.active{background:#d9f5e8;color:#065f46;border-color:rgba(16,185,129,.45)}
+
+html[data-skin="iron"] #splash{background:radial-gradient(80% 55% at 85% -10%,rgba(96,165,250,.24),transparent 55%),radial-gradient(70% 45% at 10% 90%,rgba(52,211,153,.16),transparent 55%),linear-gradient(165deg,#0e1830,#0a101d 75%)}
+
+html[data-skin="iron"] .splash-mark{background:linear-gradient(140deg,#34d399,#60a5fa)}
+
+html[data-skin="iron"] .splash-orbit::before{border-color:rgba(52,211,153,.45)}
+
+html[data-skin="iron"] .splash-orbit::after{border-color:rgba(96,165,250,.38)}
+
+html[data-skin="iron"] .splash-line i{background:linear-gradient(90deg,#34d399,#60a5fa)}
+
+html[data-skin="iron"] .card{background:var(--card)}
+
+html[data-skin="iron"][data-theme="dark"] .day.work{background:rgba(52,211,153,.18);border-color:#34d399;color:#6ee7b7}
+
+html[data-skin="iron"][data-theme="dark"] .day.off{background:rgba(96,165,250,.14);border-color:rgba(125,180,251,.65);color:#93c5fd}
+
+html[data-skin="iron"][data-theme="dark"] .day.today,html[data-skin="iron"][data-theme="dark"] .day.work.today,html[data-skin="iron"][data-theme="dark"] .day.off.today{background:#34d399;border-color:#34d399;color:#06251a}
+
+}
+/* مداري: أبعاد v1.5.6/1.6.0 المضبوطة تفضل زي ما هي */
+html[data-skin="iron"] .orb-ring{width:min(72vw,310px);max-width:100%}
+
+html[data-skin="iron"] .orb-ring::before{inset:6% -4%}
+
+html[data-skin="iron"] .orb-ring::after{inset:10% -3%}
+
+html[data-skin="iron"] .hero .total{font-size:clamp(42px,13.5vw,68px)}
+
+html[data-skin="iron"] .today-capsule{margin-top:20px;padding:15px 20px;max-width:100%}
+
+html[data-skin="iron"] .tc-v{font-size:clamp(36px,11vw,54px)}
+
+html[data-skin="iron"] .hero-pills{margin-top:12px;gap:7px;max-width:100%}
+
+html[data-skin="iron"] .hpill{flex:1 1 0;min-width:0;padding:11px 4px;font-size:11.5px;white-space:nowrap;overflow:hidden}
+
+
+/* مداري كان معتمد على طبقة سايبر تحته — نثبت شكله لوحده */
+html[data-skin="iron"] .topbar{align-items:flex-start;margin-bottom:20px}
+
+html[data-skin="iron"] .brand{margin-left:auto;gap:0}
+
+html[data-skin="iron"] .brand .mark,html[data-skin="iron"] .brand .s{display:none}
+
+html[data-skin="iron"] .brand .t{font-size:clamp(22px,7vw,29px);font-weight:800;white-space:nowrap}
+
+html[data-skin="iron"] .top-actions{flex-direction:column;align-items:flex-end;gap:10px}
+
+html[data-skin="iron"] .settings-btn{width:36px;height:36px;border-radius:13px}
+
+html[data-skin="iron"] .account-chip{height:36px;font-size:13px;max-width:132px}
+
+html[data-skin="iron"] .hero{background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+
+html[data-skin="iron"] .hero::before,html[data-skin="iron"] .hero::after{display:none}
+
+html[data-skin="iron"] .hero-pills{display:flex}
+
+html[data-skin="iron"] .hpill{text-align:center;border-radius:99px;font-weight:700;
+  border:1.5px solid rgba(52,211,153,.32)}
+
+html[data-skin="iron"] .page[data-page="cal"] .card{background:transparent;border:0;box-shadow:none;padding:0;border-radius:0}
+
+html[data-skin="iron"] .page[data-page="cal"] .page-head .idx{display:none}
+
+html[data-skin="iron"] .page[data-page="cal"] .page-head .cal-side{margin-inline-start:auto;font-weight:800;white-space:nowrap}
+
+html[data-skin="iron"] .page[data-page="cal"] .cal-rule{height:3px;border-radius:3px;margin:16px 2px 24px}
+
+html[data-skin="iron"] .cal-head{justify-content:flex-end;gap:8px;margin:-6px 0 14px}
+
+html[data-skin="iron"] .cal-head .month{display:none}
+
+html[data-skin="iron"] .arrow{width:38px;height:38px;background:transparent}
+
+html[data-skin="iron"] .income-panel{margin-top:22px;border-radius:32px;padding:24px;background:var(--card)}
+html[data-skin="iron"]{--mint:#d97706;--mint-bright:#f59e0b;--sky:#94a3b8}
+html[data-skin="iron"][data-theme="dark"]{
+  --bg:#0c0e11;--card:#171b20;--card2:#11151a;--ink:#f4f6f8;--muted:#a8b2bd;--faint:#6e7a86;
+  --line:#2a313a;--input:#0e1217;--ph:#4b5763;--nav:#14181e;--shadow:rgba(0,0,0,.65);
+  --accent:#f59e0b;--accent-soft:#2c1f08;--good:#34d399;--gold:#f5b942;
+  --btn-bg:linear-gradient(150deg,#fbbf24,#d97706);--btn-ink:#241300}
+html[data-skin="iron"][data-theme="light"]{
+  --bg:#eceff2;--card:#fbfcfd;--card2:#eef1f4;--ink:#151a20;--muted:#5b6773;--faint:#8b96a1;
+  --line:#d5dbe1;--accent:#b45309;--accent-soft:#fdf0dc;--gold:#b45309}
+html[data-skin="iron"] body{background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.016) 0 1px,transparent 1px 3px),
+  radial-gradient(80% 40% at 100% 0%,rgba(245,158,11,.16),transparent 60%),
+  radial-gradient(70% 36% at 0% 34%,rgba(148,163,184,.14),transparent 62%),
+  linear-gradient(175deg,#14181e,#0c0e11 55%,#080a0c)}
+html[data-skin="iron"][data-theme="light"] body{background:
+  repeating-linear-gradient(90deg,rgba(21,26,32,.025) 0 1px,transparent 1px 3px),
+  radial-gradient(80% 40% at 100% 0%,rgba(245,158,11,.22),transparent 60%),
+  linear-gradient(175deg,#f4f6f8,#e6eaee 70%)}
+html[data-skin="iron"] .brand .t{letter-spacing:.14em}
+html[data-skin="iron"] .brand .t b{color:#f59e0b}
+html[data-skin="iron"] .mark{display:grid!important;background:linear-gradient(150deg,#2a313a,#11151a);color:#f5b942;
+  border:1px solid rgba(245,185,66,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 22px -12px rgba(0,0,0,.8)}
+html[data-skin="iron"] .brand{gap:11px}
+html[data-skin="iron"] .brand .s{display:block;white-space:nowrap;font-size:10.5px}
+html[data-skin="iron"][data-theme="dark"]{--mint:#f5b942;--mint-bright:#fbbf24;--sky:#94a3b8;--lime:#f5b942;--cyan:#94a3b8;--cyan-soft:#1c232c}
+html[data-skin="iron"][data-accent="green"]{--accent:#b45309;--accent-soft:#fdf0dc}
+html[data-skin="iron"][data-theme="dark"][data-accent="green"]{--accent:#f59e0b;--accent-soft:#2c1f08}
+html[data-skin="iron"] .card,html[data-skin="iron"] .income-panel,html[data-skin="iron"] .tile{
+  background:linear-gradient(160deg,var(--card),var(--card2));
+  border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 34px -26px var(--shadow)}
+html[data-skin="iron"] .orb-track{fill:rgba(10,13,17,.82);stroke:rgba(148,163,184,.22)}
+html[data-skin="iron"][data-theme="light"] .orb-track{fill:rgba(255,255,255,.85);stroke:rgba(100,116,139,.22)}
+html[data-skin="iron"] .orb-arc{stroke:#f59e0b}
+html[data-skin="iron"] .orb-tip{fill:#fff7e6;stroke:#f59e0b}
+html[data-skin="iron"] .orb-ring::before{border-color:rgba(245,158,11,.35)}
+html[data-skin="iron"] .orb-ring::after{border-color:rgba(148,163,184,.3)}
+html[data-skin="iron"] .orb-paid{color:#f5b942}
+html[data-skin="iron"] .today-capsule{background:linear-gradient(160deg,#232a33,#12161c 75%);
+  border:1.5px solid rgba(245,158,11,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 16px 30px -20px rgba(0,0,0,.85)}
+html[data-skin="iron"] .tc-badge{background:rgba(245,158,11,.18);color:#fbbf24}
+html[data-skin="iron"] .hpill{border-color:rgba(245,158,11,.4);background:linear-gradient(160deg,var(--card),var(--card2))}
+html[data-skin="iron"] .day.work{background:#14532d;border-color:#22c55e;color:#bbf7d0}
+html[data-skin="iron"] .day.off{background:#1e3a5f;border-color:#3b82f6;color:#bfdbfe}
+html[data-skin="iron"] .day.today{background:linear-gradient(150deg,#fbbf24,#d97706);border-color:#f59e0b;color:#241300;
+  box-shadow:0 0 24px rgba(245,158,11,.45)}
+html[data-skin="iron"] .btn{background:linear-gradient(150deg,#fbbf24,#d97706);color:#241300;font-weight:800}
+html[data-skin="iron"] nav{background:linear-gradient(170deg,#1b2129,#10141a);border:1px solid rgba(245,158,11,.35)}
+html[data-skin="iron"][data-theme="light"] nav{background:linear-gradient(170deg,#ffffff,#e8edf1)}
+html[data-skin="iron"] nav button.active{color:#f59e0b}
+html[data-skin="iron"] .account-avatar{background:linear-gradient(150deg,#fbbf24,#d97706);color:#241300}
+html[data-skin="iron"] .settings-btn.active{background:#f59e0b;color:#241300}
+html[data-skin="iron"] .splash-name{letter-spacing:.16em}
+html[data-skin="iron"] .splash-name b{color:#f59e0b}
+.skin-preview[data-preview="iron"]{border-radius:18px;color:#f4f6f8;border-color:rgba(245,158,11,.55);
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),linear-gradient(165deg,#232a33,#0c0e11)}
+.skin-preview[data-preview="iron"] .sp-ring{opacity:1;border-color:rgba(245,158,11,.75);border-top-color:#fbbf24}
+.skin-preview[data-preview="iron"] .sp-num{width:42px;height:13px;background:#fff}
+.skin-preview[data-preview="iron"] .sp-line{background:#f59e0b;opacity:1}
+.skin-preview[data-preview="iron"] .sp-capsule{border-radius:99px;color:#fde68a;
+  background:linear-gradient(150deg,#2a313a,#12161c);border:1px solid rgba(245,158,11,.55)}
+.skin-preview[data-preview="iron"] .sp-days i{border-radius:5px;color:#94a3b8}
+.skin-preview[data-preview="iron"] .sp-days i:nth-child(4){color:#f59e0b}
+
+
+/* ── NETORA fullscreen v1.8.0 — البرنامج واخد 100% من الشاشة ── */
+html,body{width:100%;height:100%;min-height:100dvh}
+body{margin:0}
+.wrap{width:100%!important;max-width:none!important;margin:0!important;
+  padding:calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
+          calc(118px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))!important}
+nav{left:0!important;right:0!important;width:100%!important;max-width:none!important;
+  bottom:0!important;transform:none!important;border-radius:26px 26px 0 0!important;
+  padding:10px calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))!important}
+@keyframes navRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.hero,.card,.today-capsule,.income-panel{max-width:none}
+.orb-ring{width:min(84vw,430px)}
+
 </style>
 </head>
 <body class="on-cal">
 <div id="splash" aria-hidden="true"><div class="splash-scan"></div><div class="splash-in">
-  <div class="splash-orbit"><i></i><b></b><div class="splash-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#f5f8f2" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-8M21 19H3"/></svg></div></div>
-  <div class="splash-name">حاسبة صافي اليوم</div>
+  <div class="splash-orbit"><i></i><b></b><div class="splash-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19V5l12 14V5"/><ellipse cx="12" cy="12" rx="10.5" ry="4.2" transform="rotate(-18 12 12)" stroke-width="1.3" opacity=".65"/></svg></div></div>
+  <div class="splash-name" dir="ltr">NET<b>ORA</b></div>
   <div class="splash-sub">ديونك · أيامك · صافيك</div>
   <div class="splash-line"><i></i></div>
 </div></div>
@@ -1688,8 +2235,8 @@ html[data-skin="neon"] .splash-mark{background:linear-gradient(135deg,#ec4899,#a
   <header class="topbar">
     <span class="top-actions"><span class="top-btns"><button class="settings-btn" id="settingsBtn" type="button" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></button><button class="account-chip" id="accountChip" type="button">تسجيل الدخول</button></span></span>
     <div class="brand">
-      <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-8M21 19H3"/></svg></span>
-      <span><span class="t" id="brandTitle"><b>صافي</b> اليوم</span><div class="s" data-i18n="brandSub">ديونك · أيامك · صافيك</div></span>
+      <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19V5l12 14V5"/><ellipse cx="12" cy="12" rx="10.5" ry="4.2" transform="rotate(-18 12 12)" stroke-width="1.3" opacity=".65"/></svg></span>
+      <span><span class="t" id="brandTitle" dir="ltr">NET<b>ORA</b></span><div class="s" data-i18n="brandSub">ديونك · أيامك · صافيك</div></span>
     </div>
   </header>
 
@@ -1842,7 +2389,7 @@ html[data-skin="neon"] .splash-mark{background:linear-gradient(135deg,#ec4899,#a
         <div class="set-row skin-row"><span class="k" data-i18n="skin">الثيم</span>
           <div class="skin-picker" id="skinPicker">
             <button class="skin-arrow" id="skinPrev" type="button" aria-label="الثيم اللي قبله">‹</button>
-            <div class="skin-preview" id="skinPreview" data-preview="orbital" role="img" aria-label="شكل الثيم الحالي">
+            <div class="skin-preview" id="skinPreview" data-preview="iron" role="img" aria-label="شكل الثيم الحالي">
               <span class="sp-top"><i></i><i></i></span>
               <span class="sp-hero"><i class="sp-ring"></i><i class="sp-num"></i><i class="sp-line"></i></span>
               <span class="sp-capsule"><i></i><i></i></span>
@@ -1850,7 +2397,7 @@ html[data-skin="neon"] .splash-mark{background:linear-gradient(135deg,#ec4899,#a
             </div>
             <button class="skin-arrow" id="skinNext" type="button" aria-label="الثيم اللي بعده">›</button>
           </div>
-          <div class="skin-dots" id="skinDots" aria-hidden="true"><i data-dot="original"></i><i data-dot="cyber"></i><i data-dot="orbital"></i><i data-dot="pearl"></i><i data-dot="plasma"></i><i data-dot="neon"></i></div>
+          <div class="skin-dots" id="skinDots" aria-hidden="true"><i data-dot="original"></i><i data-dot="cyber"></i><i data-dot="orbital"></i><i data-dot="pearl"></i><i data-dot="plasma"></i><i data-dot="neon"></i><i data-dot="iron"></i></div>
         </div>
         <div class="set-row"><span class="k" data-i18n="theme">المظهر</span>
           <div class="seg" id="segTheme">
@@ -1871,7 +2418,7 @@ html[data-skin="neon"] .splash-mark{background:linear-gradient(135deg,#ec4899,#a
           <input id="workTime" type="time" style="font:inherit;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit"></div>
         <button class="btn ghost" id="workNotifyBtn">فعّل التنبيهات</button>
         <div class="upd-msg" id="workNotifyMsg" role="status"></div>
-        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.7.2</span></div>
+        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.8.0</span></div>
         <button class="btn ghost" id="checkUpdate" data-i18n="checkUpdate">فحص التحديث</button>
         <div class="upd-msg" id="updateMsg" role="status"></div>
         <button class="btn danger" id="resetData" data-i18n="reset">تصفير البيانات</button>
@@ -1970,7 +2517,7 @@ function setNum(id,val){
 function cloneState(v){return JSON.parse(JSON.stringify(v))}
 function normalizeState(raw){
   const base={debts:[],days:{},saved:{},entries:{},income:'',fuel:'',food:'',km:'',other:'',inputDay:'',
-    settings:{theme:'dark',skin:'orbital',accent:'green',motion:true,lang:'ar',hideBalance:false,oilPrice:240,oilKm:750,oilBaseKm:0,oilNotifyKey:'',workTime:'',workNotifyKey:''}};
+    settings:{theme:'dark',skin:'iron',ironV180:true,accent:'green',motion:true,lang:'ar',hideBalance:false,oilPrice:240,oilKm:750,oilBaseKm:0,oilNotifyKey:'',workTime:'',workNotifyKey:''}};
   if(!raw||typeof raw!=='object'||Array.isArray(raw))return base;
   if(Array.isArray(raw.debts))base.debts=raw.debts.slice(0,200).map(d=>({
     name:String((d&&d.name)||'').slice(0,120),
@@ -2008,7 +2555,8 @@ function normalizeState(raw){
   const st=(raw.settings&&typeof raw.settings==='object'&&!Array.isArray(raw.settings))?raw.settings:{};
   base.settings={
     theme:st.theme==='light'?'light':'dark',
-    skin:['original','cyber','orbital','pearl','plasma','neon'].includes(st.skin)?st.skin:'orbital',
+    skin:st.ironV180===true&&['original','cyber','orbital','pearl','plasma','neon','iron'].includes(st.skin)?st.skin:'iron',
+    ironV180:true,
     accent:['blue','green','violet','amber'].includes(st.accent)?st.accent:'green',
     motion:true,
     lang:st.lang==='en'?'en':'ar',
@@ -2320,6 +2868,54 @@ function oilRemaining(){
   if(!(+st.oilKm>0))return null;
   return Math.round((+st.oilKm)-Math.max(totalKmDriven()-(+st.oilBaseKm||0),0));
 }
+
+/* التنبيهات: جوه APK الـWebView ما عندوش Notification API، فبنستخدم
+   جسر أندرويد الأصلي NetoraNative. في المتصفح/PWA بنكمل بـ Notification. */
+const nativeNotify=()=>{
+  try{
+    const n=window.NetoraNative;
+    return (n&&typeof n.showNotification==='function'&&typeof n.notificationPermission==='function')?n:null;
+  }catch(e){return null}
+};
+const notifySupported=()=>!!nativeNotify()||('Notification' in window);
+const notifyPermission=()=>{
+  const n=nativeNotify();
+  if(n){try{const p=n.notificationPermission();return ['granted','denied','default'].includes(p)?p:'default'}catch(e){return 'default'}}
+  return ('Notification' in window)?Notification.permission:'denied';
+};
+let _nativeNotifyResolve=null;
+window.__netoraNotificationPermission=state=>{
+  if(_nativeNotifyResolve){const r=_nativeNotifyResolve;_nativeNotifyResolve=null;r(state);return}
+  try{renderOilAlert();renderWorkReminder()}catch(e){}
+};
+async function requestNotifyPermission(){
+  const n=nativeNotify();
+  if(n){
+    if(notifyPermission()==='granted')return 'granted';
+    return await new Promise(resolve=>{
+      let done=false;
+      const finish=v=>{if(!done){done=true;_nativeNotifyResolve=null;resolve(v||notifyPermission())}};
+      _nativeNotifyResolve=finish;
+      try{n.requestNotificationPermission()}catch(e){finish('denied');return}
+      setTimeout(()=>finish(notifyPermission()),15000);
+    });
+  }
+  if(!('Notification' in window))return 'denied';
+  try{return await Notification.requestPermission()}catch(e){return Notification.permission}
+}
+function showAppNotification(title,body,tag){
+  if(notifyPermission()!=='granted')return false;
+  const n=nativeNotify();
+  if(n){try{return !!n.showNotification(String(title),String(body),String(tag||'netora'))}catch(e){return false}}
+  try{
+    if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+      navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,icon:'icon-192.png',tag}))
+        .catch(()=>{try{new Notification(title,{body,icon:'icon-192.png',tag})}catch(e){}});
+    }else new Notification(title,{body,icon:'icon-192.png',tag});
+    return true;
+  }catch(e){return false}
+}
+
 function renderOilAlert(){
   const box=$('oilAlert'), txt=$('oilAlertText'); if(!box||!txt)return;
   const ar=lang()!=='en', rem=oilRemaining();
@@ -2330,9 +2926,9 @@ function renderOilAlert(){
   else{box.classList.add('over');setHtml(txt,ar?`⚠️ عديت ميعاد تغيير الزيت بـ <b class="num">${fmt(Math.abs(rem))}</b> كيلو`:`⚠️ Oil change overdue by <b class="num">${fmt(Math.abs(rem))}</b> km`);}
   const nb=$('oilNotifyBtn');
   if(nb){
-    if(!('Notification' in window))nb.style.display='none';
-    else{nb.style.display='';nb.textContent=Notification.permission==='granted'?(ar?'تنبيهات الزيت شغالة ✓':'Oil alerts on ✓')
-      :Notification.permission==='denied'?(ar?'التنبيهات مقفولة من المتصفح':'Notifications blocked in browser')
+    if(!notifySupported())nb.style.display='none';
+    else{nb.style.display='';nb.textContent=notifyPermission()==='granted'?(ar?'تنبيهات الزيت شغالة ✓':'Oil alerts on ✓')
+      :notifyPermission()==='denied'?(ar?(nativeNotify()?'التنبيهات مقفولة من إعدادات الموبايل':'التنبيهات مقفولة من المتصفح'):(nativeNotify()?'Notifications blocked in phone settings':'Notifications blocked in browser'))
       :(ar?'فعّل تنبيهات الزيت':'Enable oil alerts');}
   }
   const cb=$('oilChangedBtn'); if(cb)cb.textContent=ar?'غيرت الزيت ✓':'Oil changed ✓';
@@ -2340,7 +2936,7 @@ function renderOilAlert(){
 }
 function maybeNotifyOil(rem){
   if(rem==null||rem>100)return;
-  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  if(notifyPermission()!=='granted')return;
   const st=S.settings||{};
   const key=`${st.oilBaseKm||0}|${st.oilKm}|${todayKey()}`;
   if(st.oilNotifyKey===key)return;
@@ -2348,11 +2944,7 @@ function maybeNotifyOil(rem){
   const ar=lang()!=='en';
   const body=rem>0?(ar?`باقي عليك ${fmt(rem)} كيلو على تغيير الزيت`:`${fmt(rem)} km left before oil change`)
     :(ar?`عديت ميعاد تغيير الزيت بـ ${fmt(Math.abs(rem))} كيلو`:`Oil change overdue by ${fmt(Math.abs(rem))} km`);
-  try{
-    if(navigator.serviceWorker&&navigator.serviceWorker.ready){
-      navigator.serviceWorker.ready.then(reg=>reg.showNotification(ar?'تغيير الزيت':'Oil change',{body,icon:'icon-192.png',tag:'oil-change'})).catch(()=>{try{new Notification(ar?'تغيير الزيت':'Oil change',{body,icon:'icon-192.png',tag:'oil-change'})}catch(e){}});
-    }else new Notification(ar?'تغيير الزيت':'Oil change',{body,icon:'icon-192.png',tag:'oil-change'});
-  }catch(e){}
+  showAppNotification(ar?'تغيير الزيت':'Oil change',body,'oil-change');
 }
 ['oilPrice','oilKm'].forEach(id=>{
   $(id).addEventListener('input',()=>{
@@ -2362,14 +2954,26 @@ function maybeNotifyOil(rem){
   });
 });
 $('oilNotifyBtn').addEventListener('click',async()=>{
-  if(!('Notification' in window))return;
-  try{await Notification.requestPermission()}catch(e){}
-  S.settings.oilNotifyKey=''; save(); renderOilAlert();
+  if(!notifySupported())return;
+  await requestNotifyPermission();
+  S.settings.oilNotifyKey=''; save(); renderOilAlert(); renderWorkReminder();
 });
+let _oilResetTimer=null;
 $('oilChangedBtn').addEventListener('click',()=>{
+  /* أيًا كان المعاد: الضغط على «غيرت الزيت» يبدأ عدّاد الغيار من جديد
+     من مجموع الكيلومترات الحالي، حتى لو لسه بدري أو عدى الميعاد. */
   S.settings.oilBaseKm=totalKmDriven();
   S.settings.oilNotifyKey='';
-  save(); calc();
+  save(); flushSave(); calc();
+  const btn=$('oilChangedBtn'), ar=lang()!=='en', rem=oilRemaining();
+  pulseBtn(btn);
+  btn.textContent=ar?'بدأ من جديد ✓':'Restarted ✓';
+  const txt=$('oilAlertText');
+  if(txt&&rem!=null)txt.innerHTML=ar
+    ?`بدأ عدّ الزيت من جديد — باقي عليك <b class="num">${fmt(rem)}</b> كيلو على تغيير الزيت`
+    :`Oil counter restarted — <b class="num">${fmt(rem)}</b> km left before oil change`;
+  clearTimeout(_oilResetTimer);
+  _oilResetTimer=setTimeout(renderOilAlert,2200);
 });
 /* تذكير وقت الشغل: نوتيفيكيشن + بانر جوه الأبلكيشن، مرة في اليوم */
 function workReminderBody(){
@@ -2393,9 +2997,9 @@ function renderWorkReminder(){
   const inp=$('workTime'); if(inp&&document.activeElement!==inp)inp.value=st.workTime||'';
   const btn=$('workNotifyBtn'), msg=$('workNotifyMsg');
   if(btn){
-    if(!('Notification' in window)){btn.style.display='none';if(msg)msg.textContent=ar?'المتصفح ده ما بيدعمش التنبيهات':'This browser does not support notifications';}
-    else{btn.style.display='';btn.textContent=Notification.permission==='granted'?(ar?'التنبيهات شغالة ✓':'Notifications on ✓')
-      :Notification.permission==='denied'?(ar?'التنبيهات مقفولة من المتصفح':'Notifications blocked in browser')
+    if(!notifySupported()){btn.style.display='none';if(msg)msg.textContent=ar?'التنبيهات مش مدعومة هنا':'Notifications are not supported here';}
+    else{btn.style.display='';btn.textContent=notifyPermission()==='granted'?(ar?'التنبيهات شغالة ✓':'Notifications on ✓')
+      :notifyPermission()==='denied'?(ar?(nativeNotify()?'التنبيهات مقفولة من إعدادات الموبايل':'التنبيهات مقفولة من المتصفح'):(nativeNotify()?'Notifications blocked in phone settings':'Notifications blocked in browser'))
       :(ar?'فعّل التنبيهات':'Enable notifications');
       if(msg)msg.textContent=st.workTime?(ar?`هيوصلك تذكير كل يوم شغل الساعة ${st.workTime} والأبلكيشن مفتوح أو في الخلفية`:`Reminder every workday at ${st.workTime} while the app is open or in background`):'';}
   }
@@ -2418,14 +3022,7 @@ function checkWorkReminder(){
   const ar=lang()!=='en', body=workReminderBody();
   const banner=$('workBanner'), bt=$('workBannerText');
   if(banner&&bt){bt.textContent=(ar?'⏰ وقت الشغل — ':'⏰ Work time — ')+body;banner.hidden=false;}
-  if('Notification' in window&&Notification.permission==='granted'){
-    const title=ar?'وقت الشغل':'Work time';
-    try{
-      if(navigator.serviceWorker&&navigator.serviceWorker.ready){
-        navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,icon:'icon-192.png',tag:'work-reminder'})).catch(()=>{try{new Notification(title,{body,icon:'icon-192.png',tag:'work-reminder'})}catch(e){}});
-      }else new Notification(title,{body,icon:'icon-192.png',tag:'work-reminder'});
-    }catch(e){}
-  }
+  showAppNotification(ar?'وقت الشغل':'Work time',body,'work-reminder');
 }
 $('workTime').addEventListener('change',()=>{
   S.settings.workTime=$('workTime').value||'';
@@ -2433,8 +3030,8 @@ $('workTime').addEventListener('change',()=>{
   save(); renderWorkReminder();
 });
 $('workNotifyBtn').addEventListener('click',async()=>{
-  if(!('Notification' in window))return;
-  try{await Notification.requestPermission()}catch(e){}
+  if(!notifySupported())return;
+  await requestNotifyPermission();
   S.settings.workNotifyKey=''; S.settings.oilNotifyKey=''; _lastWorkCheck='';
   save(); renderWorkReminder(); renderOilAlert();
 });
@@ -2581,23 +3178,23 @@ renderEye();
 
 /* i18n */
 const I18N={
-ar:{cal:'التقويم',calIncome:'التقويم والدخل',brandSub:'ديونك · أيامك · صافيك',hDebtLbl:'الباقي من الديون',workDaysLeft:'أيام شغل باقية',egp:'جنيه',netDay:'الصافي المطلوب كل يوم شغل',hDebtShort:'باقي عليك',fromTotal:'من',requiredToday:'المطلوب النهاردة',netPerDay:'صافي / يوم',grossPerDay:'إجمالي / يوم',work:'شغل',off:'إجازة',
+ar:{cal:'التقويم',calIncome:'التقويم والدخل',brandSub:'صافي يومك · ديونك · هدفك',hDebtLbl:'الباقي من الديون',workDaysLeft:'أيام شغل باقية',egp:'جنيه',netDay:'الصافي المطلوب كل يوم شغل',hDebtShort:'باقي عليك',fromTotal:'من',requiredToday:'المطلوب النهاردة',netPerDay:'صافي / يوم',grossPerDay:'إجمالي / يوم',work:'شغل',off:'إجازة',
 income:'الدخل',dayGross:'إجمالي اليوم',goal:'الهدف',exp:'المصاريف',fuel:'بنزين',food:'أكل',km:'كيلومترات',
 other:'مصاريف تانية',oil:'احتياطي الزيت',oilPrice:'سعر غيار الزيت',oilKm:'يمشي بيه كام كيلو',total:'الإجمالي',debts:'الديون',addDebt:'+ دين',paid:'اتسدد',
 left:'الباقي',workDays:'أيام الشغل',day:'يوم',sum:'ملخص',dayNet:'صافي اليوم',netGoal:'هدف الصافي',
 saveDay:'حفظ اليوم',saveIncome:'حفظ الدخل',saveExpenses:'إضافة مصاريف اليوم',weekSum:'ملخص الأسبوع',weekNet:'صافي الأسبوع',avgNet:'متوسط الصافي / يوم',settings:'الإعدادات',skin:'الثيم',skinOriginal:'الأصلي',skinCyber:'سايبر',skinOrbital:'مداري',theme:'المظهر',light:'فاتح',dark:'غامق',color:'اللون',
-motion:'الموشن',lang:'اللغة',workTime:'تذكير وقت الشغل',reset:'تصفير البيانات',version:'النسخة',checkUpdate:'فحص التحديث',title:'حاسبة صافي اليوم'},
-en:{cal:'Calendar',calIncome:'Calendar & income',brandSub:'Debts · days · net',hDebtLbl:'Debt remaining',workDaysLeft:'Work days left',egp:'EGP',netDay:'Net needed each workday',hDebtShort:'You still owe',fromTotal:'of',requiredToday:'Required today',netPerDay:'Net / day',grossPerDay:'Gross / day',work:'Work',off:'Off',
+motion:'الموشن',lang:'اللغة',workTime:'تذكير وقت الشغل',reset:'تصفير البيانات',version:'النسخة',checkUpdate:'فحص التحديث',title:'NETORA'},
+en:{cal:'Calendar',calIncome:'Calendar & income',brandSub:'Your day, netted',hDebtLbl:'Debt remaining',workDaysLeft:'Work days left',egp:'EGP',netDay:'Net needed each workday',hDebtShort:'You still owe',fromTotal:'of',requiredToday:'Required today',netPerDay:'Net / day',grossPerDay:'Gross / day',work:'Work',off:'Off',
 income:'Income',dayGross:'Day gross',goal:'Goal',exp:'Expenses',fuel:'Fuel',food:'Food',km:'Kilometers',
 other:'Other expenses',oil:'Oil reserve',oilPrice:'Oil change price',oilKm:'Oil lasts (km)',total:'Total',debts:'Debts',addDebt:'+ Debt',paid:'Paid',
 left:'Remaining',workDays:'Work days',day:'days',sum:'Summary',dayNet:'Day net',netGoal:'Net goal',
 saveDay:'Save day',saveIncome:'Save income',saveExpenses:'Add today expenses',weekSum:'Week summary',weekNet:'Week net',avgNet:'Average net / day',settings:'Settings',skin:'Theme style',skinOriginal:'Original',skinCyber:'Cyber',skinOrbital:'Orbital',theme:'Theme',light:'Light',dark:'Dark',color:'Color',
-motion:'Motion',lang:'Language',workTime:'Work time reminder',reset:'Reset data',version:'Version',checkUpdate:'Check for updates',title:'Daily Net Calculator'}};
+motion:'Motion',lang:'Language',workTime:'Work time reminder',reset:'Reset data',version:'Version',checkUpdate:'Check for updates',title:'NETORA'}};
 function applyLang(){
   const l=lang(), h=document.documentElement;
   h.lang=l; h.dir=l==='en'?'ltr':'rtl';
   document.title=I18N[l].title;
-  const bt=$('brandTitle'); if(bt)bt.innerHTML=l==='en'?'<b>Daily</b> Net':'<b>صافي</b> اليوم';
+  const bt=$('brandTitle'); if(bt)bt.innerHTML='NET<b>ORA</b>';
   document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=I18N[l][el.dataset.i18n]});
   const sb=$('settingsBtn'); if(sb){sb.setAttribute('aria-label',I18N[l].settings);sb.title=I18N[l].settings}
   document.querySelectorAll('#segLang button').forEach(b=>b.classList.toggle('on',b.dataset.v===l));
@@ -2613,15 +3210,15 @@ $('segLang').addEventListener('click',e=>{
 });
 
 /* Settings */
-S.settings=Object.assign({theme:'dark',skin:'orbital',accent:'green',motion:true,lang:'ar'},S.settings||{});
+S.settings=Object.assign({theme:'dark',skin:'iron',ironV180:true,accent:'green',motion:true,lang:'ar'},S.settings||{});
 let settingsInit=false;
 function applySettings(){
   const st=S.settings, h=document.documentElement;
   if(settingsInit&&motionOn()){h.classList.add('theme-anim');
     clearTimeout(h._ta); h._ta=setTimeout(()=>h.classList.remove('theme-anim'),450)}
   h.dataset.theme=st.theme; h.dataset.accent=st.accent;
-  h.dataset.skin=['original','cyber','orbital','pearl','plasma','neon'].includes(st.skin)?st.skin:'orbital';
-  const bgs={original:['#0a100d','#eef2ec'],cyber:['#070b08','#eef2ec'],orbital:['#0b1220','#eef4f8'],pearl:['#0d1526','#eef2f8'],plasma:['#02120c','#e9f6ef'],neon:['#0d0618','#f5eefc']};const pair=bgs[h.dataset.skin]||bgs.orbital;const bg=st.theme==='dark'?pair[0]:pair[1];
+  h.dataset.skin=['original','cyber','orbital','pearl','plasma','neon','iron'].includes(st.skin)?st.skin:'orbital';
+  const bgs={original:['#0a100d','#eef2ec'],cyber:['#070b08','#eef2ec'],orbital:['#0b1220','#eef4f8'],pearl:['#0d1526','#eef2f8'],plasma:['#02120c','#e9f6ef'],neon:['#0d0618','#f5eefc'],iron:['#0c0e11','#eceff2']};const pair=bgs[h.dataset.skin]||bgs.orbital;const bg=st.theme==='dark'?pair[0]:pair[1];
   document.getElementById('themeColor').content=bg;
   h.style.background=bg;
   document.querySelectorAll('#segTheme button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.theme));
@@ -2630,7 +3227,7 @@ function applySettings(){
   document.querySelectorAll('#skinDots i').forEach(d=>d.classList.toggle('on',d.dataset.dot===h.dataset.skin));
   document.querySelectorAll('#swatches .swatch').forEach(b=>b.classList.toggle('on',b.dataset.v===st.accent));
 }
-const SKIN_ORDER=['original','cyber','orbital','pearl','plasma','neon'];
+const SKIN_ORDER=['original','cyber','orbital','pearl','plasma','neon','iron'];
 function cycleSkin(step){
   const cur=SKIN_ORDER.indexOf(document.documentElement.dataset.skin);
   const next=SKIN_ORDER[(cur+step+SKIN_ORDER.length)%SKIN_ORDER.length];
@@ -3162,7 +3759,7 @@ async function initFirebase(){
     const app=appMod.initializeApp(FIREBASE_CONFIG);
     auth=authMod.getAuth(app);
     auth.languageCode=lang();
-    try{await authMod.setPersistence(auth,authMod.browserLocalPersistence)}catch(e){}
+    try{await authMod.setPersistence(auth,authMod.indexedDBLocalPersistence)}catch(e){try{await authMod.setPersistence(auth,authMod.browserLocalPersistence)}catch(e2){}}
     try{
       db=fsMod.initializeFirestore(app,{
         localCache:fsMod.persistentLocalCache({tabManager:fsMod.persistentMultipleTabManager()})
@@ -3226,7 +3823,7 @@ els.google.onclick=async()=>{
   if(!fb||!auth){setMsg(t().loadError,'bad');return}
   setBusy(true);setMsg(t().working);
   const provider=new fb.GoogleAuthProvider();
-  provider.setCustomParameters({prompt:'select_account'});
+  /* من غير prompt: جوجل يختار الحساب المسجل على الجهاز بدل ما يطلب الاختيار كل مرة */
   try{
     await fb.signInWithPopup(auth,provider);
     setMsg(t().welcome,'ok');
@@ -3305,7 +3902,7 @@ else setTimeout(initFirebase,900);
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.7.2';
+const APP_VERSION='1.8.0';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};

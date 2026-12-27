@@ -1,7 +1,7 @@
 {
-  "name": "حاسبة صافي اليوم",
-  "short_name": "صافي اليوم",
-  "description": "حاسبة صافي اليوم: تقويم ودخل ومصاريف وديون وهدف.",
+  "name": "NETORA",
+  "short_name": "NETORA",
+  "description": "NETORA — صافي يومك وديونك وهدفك في مكان واحد.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./shift-net-calculator.html",
@@ -9,8 +9,8 @@
   "id": "./shift-net-calculator.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0a100d",
-  "theme_color": "#0a100d",
+  "background_color": "#0c0e11",
+  "theme_color": "#0c0e11",
   "categories": [
     "finance",
     "productivity"
