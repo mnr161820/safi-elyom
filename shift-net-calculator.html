@@ -833,6 +833,110 @@ nav button.active,html[data-theme="dark"] nav button.active{background:var(--lim
 .splash-orbit i{background:var(--lime-bright);box-shadow:none}
 .splash-orbit b{background:var(--cyan);box-shadow:none}
 .splash-line i{background:linear-gradient(90deg,var(--lime-bright),var(--cyan))}
+
+/* ── Cyber Exact v1.5.2 — نفس شكل future-3-cyber-type بالتفصيل ──
+   شارة لايم مائلة، رقم أبيض ضخم بظل لايم، ٣ كبسولات، كارتان متداخلان
+   (زيتوني فوق وأسود تحت) بكبسولات سماوية، بلاطات أيام، تنقل أسود.
+   خفيف: مفيش blur ولا حركات لا نهائية. */
+body{background:
+  repeating-linear-gradient(115deg,transparent 0 52px,rgba(160,220,80,.05) 52px 53px),
+  radial-gradient(95% 34% at 88% -4%,rgba(120,190,40,.34),transparent 62%),
+  radial-gradient(70% 30% at -14% 88%,rgba(45,212,191,.13),transparent 62%),
+  linear-gradient(168deg,#101c08 0%,#060a05 46%,#04070a 100%)}
+html[data-theme="light"] body{background:
+  repeating-linear-gradient(115deg,transparent 0 52px,rgba(101,163,13,.06) 52px 53px),
+  radial-gradient(95% 34% at 88% -4%,rgba(184,241,53,.4),transparent 62%),var(--bg)}
+.wrap{padding-inline:20px}
+/* الترويسة زي الصورة: «صافي اليوم» يمين، شارة لايم مائلة شمال */
+.topbar{align-items:flex-start;margin:4px 2px 30px}
+.brand{margin-left:auto;gap:0}
+.brand .mark,.brand .s{display:none}
+.brand .t{font-size:31px;font-weight:800;letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+.brand .t b{color:var(--lime);font-weight:800}
+.top-actions{flex-direction:column;align-items:flex-end;gap:10px}
+.cyber-badge{background:var(--lime-bright);color:var(--lime-ink);font-weight:800;font-size:15px;
+  padding:10px 18px;border-radius:14px;transform:rotate(-2deg);white-space:nowrap;line-height:1.25}
+.top-btns{display:flex;gap:8px;direction:ltr}
+.settings-btn{width:38px;height:38px;border-radius:13px}
+.account-chip{height:38px}
+/* الهيرو */
+.hero{padding:0 2px}
+.eyebrow{font-size:19px;font-weight:800;color:var(--lime);gap:8px}
+.eyebrow::before{display:none}
+.eyebrow .arr{font-size:16px}
+.eye-btn{width:34px;height:34px}
+.hero .total{font-size:clamp(72px,23vw,104px);font-weight:800;letter-spacing:-.045em;line-height:1.02;
+  margin-top:2px;text-shadow:.045em .05em 0 rgba(101,163,13,.85)}
+.hero .total small{font-size:27px;font-weight:800;color:var(--lime);letter-spacing:0;margin-inline-start:10px}
+/* ٣ كبسولات */
+.hero-pills{display:flex;gap:8px;margin-top:22px;flex-wrap:nowrap}
+.hpill{flex:1 1 auto;text-align:center;padding:13px 12px;border-radius:99px;white-space:nowrap;
+  border:1.5px solid color-mix(in srgb,var(--lime) 55%,transparent);
+  background:rgba(20,32,12,.55);color:var(--lime);font-weight:700;font-size:14.5px;padding-inline:8px}
+.hpill b{font-weight:800}
+.hpill.fill{background:var(--lime-bright);border-color:var(--lime-bright);color:var(--lime-ink)}
+html[data-theme="light"] .hpill{background:rgba(255,255,255,.65)}
+html[data-theme="light"] .hpill.fill{background:var(--lime-bright)}
+/* الكارتان المتداخلان */
+.hero-stats{margin-top:30px;gap:0}
+.hstat{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  border-radius:36px;padding:26px 28px 52px;color:#f2f7d9;
+  background:linear-gradient(155deg,#33511a 0%,#223a0e 58%,#182b08 100%);
+  border:1px solid rgba(184,241,53,.28)}
+.hstat.gross{position:relative;z-index:2;margin-top:-34px;padding:24px 28px 26px;
+  background:linear-gradient(160deg,#171b16,#0b0e0b 70%);border:1px solid #2c352a;
+  box-shadow:0 -18px 34px -22px rgba(0,0,0,.85)}
+.hstat .k{font-size:17px;font-weight:600;color:rgba(242,247,217,.62);margin:0}
+.hstat .v{font-size:56px;font-weight:800;line-height:1.08;letter-spacing:-.03em;color:#f2f7d9;margin-top:2px}
+.hstat .v small{display:none}
+.cyan-pill{flex:none;background:#5eead4;color:#0b2420;font-weight:800;font-size:17px;
+  padding:14px 24px;border-radius:99px;white-space:nowrap}
+html[data-theme="light"] .hstat{color:#f2f7d9}
+/* رأس التقويم زي الصورة: الشهر يمين و«أيام الشغل» شمال وخط لايم */
+.pages{margin-top:44px}
+.page[data-page="cal"] .page-head{align-items:baseline;margin:0 2px 0}
+.page[data-page="cal"] .page-head .idx{display:none}
+.page[data-page="cal"] .page-head h2{font-size:29px;font-weight:800}
+.page[data-page="cal"] .page-head .rule{display:none}
+.page[data-page="cal"] .page-head .cal-side{margin-inline-start:auto;color:var(--lime);
+  font-size:21px;font-weight:800;white-space:nowrap}
+.page[data-page="cal"] .cal-rule{height:3px;border-radius:3px;margin:16px 2px 24px;
+  background:linear-gradient(90deg,transparent,var(--lime-bright) 55%,var(--lime-bright))}
+html[dir="rtl"] .page[data-page="cal"] .cal-rule{background:linear-gradient(-90deg,transparent,var(--lime-bright) 55%,var(--lime-bright))}
+.page[data-page="cal"] .card{background:transparent;border:0;box-shadow:none;padding:0;border-radius:0}
+.cal-head{justify-content:flex-end;gap:8px;margin:-6px 0 14px}
+.cal-head .month{display:none}
+.cal-head .month{font-size:19px;color:var(--muted);font-weight:700}
+.arrow{width:38px;height:38px;font-size:17px;background:transparent;border-color:color-mix(in srgb,var(--lime) 35%,var(--line));color:var(--lime)}
+.week span{font-size:12.5px;color:var(--faint);padding-bottom:10px}
+.grid{gap:8px}
+.day{aspect-ratio:.8;border-radius:19px;font-size:19px;font-weight:800;
+  background:#141815;border:1.5px solid #262d26;color:#e8eee2}
+html[data-theme="light"] .day{background:#fff;border-color:var(--line);color:var(--ink)}
+.day.work{background:#1d2f0e;border-color:color-mix(in srgb,var(--lime) 75%,transparent);color:var(--lime);box-shadow:none}
+.day.off{background:#0d1c2e;border-color:rgba(96,165,250,.65);color:#7db4fb}
+.day.today{background:var(--lime-bright);border-color:var(--lime-bright);color:var(--lime-ink);
+  box-shadow:0 0 26px rgba(184,241,53,.5)}
+.day.work.today,.day.off.today{background:var(--lime-bright);color:var(--lime-ink);
+  box-shadow:0 0 26px rgba(184,241,53,.5)}
+.day .dot{background:var(--cyan)}
+.day.today .dot{background:var(--lime-ink)}
+.legend{border-top:0;padding-top:16px;margin-top:14px}
+.day-status{margin-top:16px}
+.income-panel{margin-top:22px;border-radius:32px;padding:24px;background:var(--card);
+  border:1px solid color-mix(in srgb,var(--lime) 26%,var(--line))}
+/* باقي الكروت بنفس الزوايا */
+.card{border-radius:34px}
+.tile{border-radius:26px}
+/* التنقل السفلي زي الصورة: أسود مدور، النشط كبسولة لايم بنص بس */
+nav{border-radius:30px;padding:10px;gap:4px;background:#090c09;
+  border:1.5px solid color-mix(in srgb,var(--lime) 32%,var(--line))}
+html[data-theme="light"] nav{background:#10150f}
+nav button{padding:15px 0;color:#9db08f}
+nav button svg{width:24px;height:24px}
+nav button.active,html[data-theme="dark"] nav button.active{flex:2.6;background:var(--lime-bright);
+  color:var(--lime-ink);border-radius:19px;font-size:17px;font-weight:800;padding-inline:10px}
+nav button.active svg{display:none}
 </style>
 </head>
 <body>
@@ -845,18 +949,24 @@ nav button.active,html[data-theme="dark"] nav button.active{background:var(--lim
 <div class="wrap">
 
   <header class="topbar">
-    <span class="top-actions"><button class="settings-btn" id="settingsBtn" type="button" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></button><button class="account-chip" id="accountChip" type="button">تسجيل الدخول</button></span>
+    <span class="top-actions"><span class="cyber-badge">مستقبلي 3 · سايبر</span><span class="top-btns"><button class="settings-btn" id="settingsBtn" type="button" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></button><button class="account-chip" id="accountChip" type="button">تسجيل الدخول</button></span></span>
     <div class="brand">
       <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-8M21 19H3"/></svg></span>
-      <span><span class="t" data-i18n="title">حاسبة صافي اليوم</span><div class="s" data-i18n="brandSub">ديونك · أيامك · صافيك</div></span>
+      <span><span class="t" id="brandTitle"><b>صافي</b> اليوم</span><div class="s" data-i18n="brandSub">ديونك · أيامك · صافيك</div></span>
     </div>
   </header>
 
   <section class="hero" id="hero"><div class="glow"></div><div class="orbit"><i></i></div>
-    <div class="eyebrow"><span data-i18n="hDebtLbl">الباقي من الديون</span><button class="eye-btn" id="eyeBtn" type="button" aria-label="إخفاء الرصيد" aria-pressed="false"></button></div>
-    <div class="total num"><span id="hDebt">0</span> <small data-i18n="egp">جنيه</small></div>
+    <div class="eyebrow"><span><span data-i18n="hDebtShort">باقي من الديون</span> <span class="arr">↓</span></span><button class="eye-btn" id="eyeBtn" type="button" aria-label="إخفاء الرصيد" aria-pressed="false"></button></div>
+    <div class="total num"><span id="hDebt">0</span><small data-i18n="egp">جنيه</small></div>
+    <div class="hero-pills">
+      <span class="hpill fill"><span data-i18n="paid">اتسدد</span> <b class="num" id="hPaidPct">0%</b></span>
+      <span class="hpill"><span data-i18n="paid">اتسدد</span> <b class="num" id="hPaid">0</b></span>
+      <span class="hpill"><span data-i18n="total">الإجمالي</span> <b class="num" id="hDebtTotal">0</b></span>
+    </div>
     <div class="hero-stats">
-      <div class="hstat"><div class="v num"><span id="hNet">0</span> <small data-i18n="egp">جنيه</small></div><div class="k" data-i18n="netDay">الصافي المطلوب كل يوم شغل</div></div>
+      <div class="hstat"><div><div class="k" data-i18n="netPerDay">صافي / يوم</div><div class="v num"><span id="hNet">0</span></div></div><span class="cyan-pill" id="hGoalPill">على الهدف ✓</span></div>
+      <div class="hstat gross"><div><div class="k" data-i18n="grossPerDay">إجمالي / يوم</div><div class="v num"><span id="hGross">0</span></div></div><span class="cyan-pill num" id="hDaysPill">0 يوم</span></div>
     </div>
   </section>
 
@@ -864,7 +974,7 @@ nav button.active,html[data-theme="dark"] nav button.active{background:var(--lim
   <div class="pages" id="pages">
 
     <section class="page active" data-page="cal">
-      <div class="page-head"><span class="idx">01</span><h2 data-i18n="calIncome">التقويم والدخل</h2><span class="rule"></span></div>
+      <div class="page-head"><span class="idx">01</span><h2 id="calMonthTitle">التقويم والدخل</h2><span class="cal-side" data-i18n="workDays">أيام الشغل</span></div><div class="cal-rule"></div>
       <div class="card">
         <div class="cal-head">
           <button class="arrow" id="prevM" aria-label="الشهر اللي فات">›</button>
@@ -1186,7 +1296,7 @@ const num=id=>{const v=parseFloat($(id).value);return Number.isFinite(v)&&v>0?v:
 let cur=0;
 const PAGES=[...document.querySelectorAll('.page')].map(p=>p.dataset.page);
 const TABS=[
- ['cal',['التقويم والدخل','Calendar'],'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
+ ['cal',['التقويم','Calendar'],'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
  ['exp',['المصاريف','Expenses'],'<path d="M5 21V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 21h14M15 9l3 3v5a2 2 0 0 0 4 0V9l-3-3"/>'],
  ['debts',['الديون','Debts'],'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'],
  ['goal',['الهدف','Goal'],'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'],
@@ -1268,6 +1378,7 @@ function updateDayStatus(k){
 function renderCal(){
   const y=view.getFullYear(),m=view.getMonth();
   $('monthName').textContent=`${MONTHS[lang()][m]} ${y}`;
+  const cmt=$('calMonthTitle'); if(cmt)cmt.textContent=`${MONTHS[lang()][m]} ${y}`;
   $('week').innerHTML=WEEK[lang()].map(d=>`<span>${d}</span>`).join('');
   const first=new Date(y,m,1).getDay();           // 0=Sun
   const offset=(first+1)%7;                        // week starts Saturday
@@ -1640,11 +1751,23 @@ function calc(){
   const grossTarget=netTarget?netTarget+expenses():0;
   const net=dayNet(), diff=net-netTarget;
 
+  const paidPct=debt?Math.round(Math.min(Math.max(savedTotal,0),debt)/debt*100):0;
   if(S.settings&&S.settings.hideBalance){
-    ['hDebt','hNet'].forEach(id=>{const el=$(id);cancelAnimationFrame(el._raf);el._v=0;el.textContent='••••'});
+    ['hDebt','hNet','hGross','hPaid','hDebtTotal'].forEach(id=>{const el=$(id);if(!el)return;cancelAnimationFrame(el._raf);el._v=0;el.textContent='••••'});
+    if($('hPaidPct'))$('hPaidPct').textContent='••%';
+    if($('hDaysPill'))$('hDaysPill').textContent='•• '+(lang()==='en'?'days':'يوم');
+    if($('hGoalPill'))$('hGoalPill').textContent='••••';
   }else{
     setNum('hDebt',left);
     setNum('hNet',netTarget);
+    setNum('hGross',grossTarget);
+    setNum('hPaid',Math.max(savedTotal,0));
+    setNum('hDebtTotal',debt);
+    if($('hPaidPct'))$('hPaidPct').textContent=paidPct+'%';
+    if($('hDaysPill'))$('hDaysPill').textContent=workDays+' '+(lang()==='en'?'days':'يوم');
+    if($('hGoalPill'))$('hGoalPill').textContent=lang()==='en'
+      ?((netTarget&&net>=netTarget)?'On target ✓':'Keep going')
+      :((netTarget&&net>=netTarget)?'على الهدف ✓':'لسه بدري');
   }
   setNum('incomeGoal',grossTarget);
   $('incomeBar').style.transform=`scaleX(${grossTarget?Math.max(0,Math.min(num('income')/grossTarget,1)):0})`;
@@ -1681,13 +1804,13 @@ renderEye();
 
 /* i18n */
 const I18N={
-ar:{cal:'التقويم',calIncome:'التقويم والدخل',brandSub:'ديونك · أيامك · صافيك',hDebtLbl:'الباقي من الديون',workDaysLeft:'أيام شغل باقية',egp:'جنيه',netDay:'الصافي المطلوب كل يوم شغل',work:'شغل',off:'إجازة',
+ar:{cal:'التقويم',calIncome:'التقويم والدخل',brandSub:'ديونك · أيامك · صافيك',hDebtLbl:'الباقي من الديون',workDaysLeft:'أيام شغل باقية',egp:'جنيه',netDay:'الصافي المطلوب كل يوم شغل',hDebtShort:'باقي من الديون',netPerDay:'صافي / يوم',grossPerDay:'إجمالي / يوم',work:'شغل',off:'إجازة',
 income:'الدخل',dayGross:'إجمالي اليوم',goal:'الهدف',exp:'المصاريف',fuel:'بنزين',food:'أكل',km:'كيلومترات',
 other:'مصاريف تانية',oil:'احتياطي الزيت',oilPrice:'سعر غيار الزيت',oilKm:'يمشي بيه كام كيلو',total:'الإجمالي',debts:'الديون',addDebt:'+ دين',paid:'اتسدد',
 left:'الباقي',workDays:'أيام الشغل',day:'يوم',sum:'ملخص',dayNet:'صافي اليوم',netGoal:'هدف الصافي',
 saveDay:'حفظ اليوم',saveIncome:'حفظ الدخل',saveExpenses:'إضافة مصاريف اليوم',weekSum:'ملخص الأسبوع',weekNet:'صافي الأسبوع',avgNet:'متوسط الصافي / يوم',settings:'الإعدادات',theme:'المظهر',light:'فاتح',dark:'غامق',color:'اللون',
 motion:'الموشن',lang:'اللغة',workTime:'تذكير وقت الشغل',reset:'تصفير البيانات',version:'النسخة',checkUpdate:'فحص التحديث',title:'حاسبة صافي اليوم'},
-en:{cal:'Calendar',calIncome:'Calendar & income',brandSub:'Debts · days · net',hDebtLbl:'Debt remaining',workDaysLeft:'Work days left',egp:'EGP',netDay:'Net needed each workday',work:'Work',off:'Off',
+en:{cal:'Calendar',calIncome:'Calendar & income',brandSub:'Debts · days · net',hDebtLbl:'Debt remaining',workDaysLeft:'Work days left',egp:'EGP',netDay:'Net needed each workday',hDebtShort:'Debt remaining',netPerDay:'Net / day',grossPerDay:'Gross / day',work:'Work',off:'Off',
 income:'Income',dayGross:'Day gross',goal:'Goal',exp:'Expenses',fuel:'Fuel',food:'Food',km:'Kilometers',
 other:'Other expenses',oil:'Oil reserve',oilPrice:'Oil change price',oilKm:'Oil lasts (km)',total:'Total',debts:'Debts',addDebt:'+ Debt',paid:'Paid',
 left:'Remaining',workDays:'Work days',day:'days',sum:'Summary',dayNet:'Day net',netGoal:'Net goal',
@@ -1697,6 +1820,7 @@ function applyLang(){
   const l=lang(), h=document.documentElement;
   h.lang=l; h.dir=l==='en'?'ltr':'rtl';
   document.title=I18N[l].title;
+  const bt=$('brandTitle'); if(bt)bt.innerHTML=l==='en'?'<b>Daily</b> Net':'<b>صافي</b> اليوم';
   document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=I18N[l][el.dataset.i18n]});
   const sb=$('settingsBtn'); if(sb){sb.setAttribute('aria-label',I18N[l].settings);sb.title=I18N[l].settings}
   document.querySelectorAll('#segLang button').forEach(b=>b.classList.toggle('on',b.dataset.v===l));
@@ -2367,7 +2491,7 @@ else setTimeout(initFirebase,900);
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.5.1';
+const APP_VERSION='1.5.2';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};
