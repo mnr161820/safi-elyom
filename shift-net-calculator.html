@@ -645,6 +645,11 @@ nav button.active svg{animation:none}
 
 
 /* ملخص الأسبوع + حالة حفظ اليوم */
+.oil-alert{margin-top:16px;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:var(--card);font-size:14px;line-height:1.9}
+.oil-alert.warn{border-color:#e8b34b;background:rgba(232,179,75,.12)}
+.oil-alert.over{border-color:#e5484d;background:rgba(229,72,77,.12)}
+.oil-alert .oil-actions{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.oil-alert .oil-actions button{flex:1;min-width:130px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
 .save-status{text-align:center;font-size:13px;color:var(--muted);margin-top:12px;min-height:18px;line-height:1.9}
 .save-status b{white-space:nowrap}
 .save-status b{color:var(--good)}
@@ -704,6 +709,7 @@ html[data-theme="dark"] .day-status .sw.off{background:#16263f;box-shadow:inset 
     </div>
   </section>
 
+  <div class="oil-alert warn" id="workBanner" role="status" hidden style="margin:0 0 18px"><div id="workBannerText"></div></div>
   <div class="pages" id="pages">
 
     <section class="page active" data-page="cal">
@@ -741,9 +747,20 @@ html[data-theme="dark"] .day-status .sw.off{background:#16263f;box-shadow:inset 
           <div class="field"><label data-i18n="km">كيلومترات</label><input id="km" type="number" inputmode="decimal" placeholder="0"></div>
           <div class="field"><label data-i18n="other">مصاريف تانية</label><input id="other" type="number" inputmode="decimal" placeholder="0"></div>
         </div>
+        <div class="grid2" style="margin-top:18px">
+          <div class="field"><label data-i18n="oilPrice">سعر غيار الزيت</label><input id="oilPrice" type="number" inputmode="decimal" placeholder="240"></div>
+          <div class="field"><label data-i18n="oilKm">يمشي بيه كام كيلو</label><input id="oilKm" type="number" inputmode="decimal" placeholder="750"></div>
+        </div>
         <div style="margin-top:26px">
           <div class="row"><span class="k" data-i18n="oil">احتياطي الزيت</span><span class="v num"><span id="oil">0</span> <small data-i18n="egp">جنيه</small></span></div>
           <div class="row"><span class="k" data-i18n="total">الإجمالي</span><span class="v num"><span id="expTotal">0</span> <small data-i18n="egp">جنيه</small></span></div>
+        </div>
+        <div class="oil-alert" id="oilAlert" role="status">
+          <div id="oilAlertText"></div>
+          <div class="oil-actions">
+            <button type="button" id="oilNotifyBtn">فعّل تنبيهات الزيت</button>
+            <button type="button" id="oilChangedBtn">غيرت الزيت ✓</button>
+          </div>
         </div>
         <button class="btn" id="saveExpenses" data-i18n="saveExpenses" style="margin-top:22px">إضافة مصاريف اليوم</button>
         <div class="save-status" id="expStatus"></div>
@@ -821,6 +838,10 @@ html[data-theme="dark"] .day-status .sw.off{background:#16263f;box-shadow:inset 
           <div class="seg" id="segLang">
             <button data-v="ar">عربي</button><button data-v="en">English</button>
           </div></div>
+        <div class="set-row"><span class="k" data-i18n="workTime">تذكير وقت الشغل</span>
+          <input id="workTime" type="time" style="font:inherit;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit"></div>
+        <button class="btn ghost" id="workNotifyBtn">فعّل التنبيهات</button>
+        <div class="upd-msg" id="workNotifyMsg" role="status"></div>
         <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.4.5</span></div>
         <button class="btn ghost" id="checkUpdate" data-i18n="checkUpdate">فحص التحديث</button>
         <div class="upd-msg" id="updateMsg" role="status"></div>
@@ -920,7 +941,7 @@ function setNum(id,val){
 function cloneState(v){return JSON.parse(JSON.stringify(v))}
 function normalizeState(raw){
   const base={debts:[],days:{},saved:{},entries:{},income:'',fuel:'',food:'',km:'',other:'',inputDay:'',
-    settings:{theme:'dark',accent:'green',motion:true,lang:'ar',hideBalance:false}};
+    settings:{theme:'dark',accent:'green',motion:true,lang:'ar',hideBalance:false,oilPrice:240,oilKm:750,oilBaseKm:0,oilNotifyKey:'',workTime:'',workNotifyKey:''}};
   if(!raw||typeof raw!=='object'||Array.isArray(raw))return base;
   if(Array.isArray(raw.debts))base.debts=raw.debts.slice(0,200).map(d=>({
     name:String((d&&d.name)||'').slice(0,120),
@@ -945,6 +966,7 @@ function normalizeState(raw){
         e[f]=(Number.isFinite(n)&&n>0)?Math.min(Math.round(n*100)/100,1e12):0;
       });
       e.expensesSaved=v.expensesSaved===true||['fuel','food','km','other'].some(f=>e[f]>0);
+      const ov=parseFloat(v.oil); e.oil=(Number.isFinite(ov)&&ov>=0)?Math.round(ov):null;
       base.entries[k]=e;
     });
   }
@@ -960,7 +982,13 @@ function normalizeState(raw){
     accent:['blue','green','violet','amber'].includes(st.accent)?st.accent:'green',
     motion:true,
     lang:st.lang==='en'?'en':'ar',
-    hideBalance:st.hideBalance===true
+    hideBalance:st.hideBalance===true,
+    oilPrice:(st.oilPrice==null||!Number.isFinite(+st.oilPrice))?240:Math.min(Math.max(+st.oilPrice,0),1e9),
+    oilKm:(st.oilKm==null||!Number.isFinite(+st.oilKm))?750:Math.min(Math.max(+st.oilKm,0),1e9),
+    oilBaseKm:Number.isFinite(+st.oilBaseKm)?Math.min(Math.max(+st.oilBaseKm,0),1e12):0,
+    oilNotifyKey:typeof st.oilNotifyKey==='string'?st.oilNotifyKey.slice(0,80):'',
+    workTime:/^([01]\d|2[0-3]):[0-5]\d$/.test(st.workTime||'')?st.workTime:'',
+    workNotifyKey:typeof st.workNotifyKey==='string'?st.workNotifyKey.slice(0,40):''
   };
   return base;
 }
@@ -1134,7 +1162,9 @@ $('addDebt').onclick=()=>{S.debts.push({name:'',amt:0});save();renderDebts();
 /* سجل اليوم: الدخل يتحفظ الأول من صفحة التقويم والدخل،
    والمصاريف تنضاف لليوم نفسه بعدين من صفحة المصاريف. */
 const todayKey=()=>keyOf(now.getFullYear(),now.getMonth(),now.getDate());
-const entryExp=e=>e?Math.round((+e.fuel||0)+(+e.food||0)+(+e.other||0)+((+e.km||0)*240/750)):0;
+const oilRate=()=>{const st=S.settings||{};return (+st.oilKm>0&&+st.oilPrice>0)?(+st.oilPrice)/(+st.oilKm):0};
+const oilForKm=km=>Math.round(Math.max(+km||0,0)*oilRate());
+const entryExp=e=>e?Math.round((+e.fuel||0)+(+e.food||0)+(+e.other||0))+(e.oil!=null?Math.round(+e.oil||0):oilForKm(e.km)):0;
 function todayEntry(){return S.entries[todayKey()]||null}
 /* الصفر تعديل صالح للدخل المحفوظ، وبيتفرق عن الخانة الفاضية */
 function enteredIncome(){
@@ -1171,7 +1201,8 @@ function enteredExpenses(){
 function expensesChanged(e){
   if(!e||!e.expensesSaved)return false;
   const entered=enteredExpenses();
-  return EXPENSE_FIELDS.some(id=>Math.abs(entered[id]-(+e[id]||0))>0.004);
+  return EXPENSE_FIELDS.some(id=>Math.abs(entered[id]-(+e[id]||0))>0.004)
+    ||(e.oil!=null&&Math.abs(oilForKm(entered.km)-(+e.oil||0))>0.004);
 }
 function pulseBtn(b){if(motionOn()){b.classList.remove('saved-pulse');void b.offsetWidth;b.classList.add('saved-pulse')}}
 function flashBtn(b,key){b.textContent=lang()==='en'?'Saved ✓':'اتحفظ ✓';
@@ -1218,15 +1249,149 @@ $('saveExpenses').onclick=()=>{
     e[id]=entered[id];
     $(id).value=String(entered[id]); S[id]=String(entered[id]);
   });
-  e.expensesSaved=true; S.inputDay=k;
+  e.expensesSaved=true; e.oil=oil(); S.inputDay=k;
   commitToday(); save(); renderCal(); calc();
   pulseBtn(btn);
   btn.textContent=lang()==='en'?(wasEdit?'Edited ✓':'Saved ✓'):(wasEdit?'اتعدل ✓':'اتحفظ ✓');
   setTimeout(renderSaveStatus,1400);
 };
+/* غيار الزيت: السعر والكيلومترات من إدخال زياد، والتنبيه لما يقرب */
+function syncOilInputs(){
+  const st=S.settings||{};
+  $('oilPrice').value=st.oilPrice==null?'':String(st.oilPrice);
+  $('oilKm').value=st.oilKm==null?'':String(st.oilKm);
+}
+function totalKmDriven(){
+  let t=Object.values(S.entries).reduce((a,e)=>a+(+e.km||0),0);
+  const e=todayEntry();
+  if(!e||!e.expensesSaved)t+=num('km');
+  return Math.round(t*100)/100;
+}
+function oilRemaining(){
+  const st=S.settings||{};
+  if(!(+st.oilKm>0))return null;
+  return Math.round((+st.oilKm)-Math.max(totalKmDriven()-(+st.oilBaseKm||0),0));
+}
+function renderOilAlert(){
+  const box=$('oilAlert'), txt=$('oilAlertText'); if(!box||!txt)return;
+  const ar=lang()!=='en', rem=oilRemaining();
+  box.classList.remove('warn','over');
+  if(rem==null){txt.textContent=ar?'حط سعر غيار الزيت ويمشي بيه كام كيلو عشان أحسب الاحتياطي وأنبهك قبل الغيار':'Enter oil change price and how many km it lasts';}
+  else if(rem>100){txt.innerHTML=ar?`باقي عليك <b class="num">${fmt(rem)}</b> كيلو على تغيير الزيت`:`<b class="num">${fmt(rem)}</b> km left before oil change`;}
+  else if(rem>0){box.classList.add('warn');txt.innerHTML=ar?`⚠️ قرب وقت تغيير الزيت: باقي عليك <b class="num">${fmt(rem)}</b> كيلو بس`:`⚠️ Oil change soon: only <b class="num">${fmt(rem)}</b> km left`;}
+  else{box.classList.add('over');txt.innerHTML=ar?`⚠️ عديت ميعاد تغيير الزيت بـ <b class="num">${fmt(Math.abs(rem))}</b> كيلو`:`⚠️ Oil change overdue by <b class="num">${fmt(Math.abs(rem))}</b> km`;}
+  const nb=$('oilNotifyBtn');
+  if(nb){
+    if(!('Notification' in window))nb.style.display='none';
+    else{nb.style.display='';nb.textContent=Notification.permission==='granted'?(ar?'تنبيهات الزيت شغالة ✓':'Oil alerts on ✓')
+      :Notification.permission==='denied'?(ar?'التنبيهات مقفولة من المتصفح':'Notifications blocked in browser')
+      :(ar?'فعّل تنبيهات الزيت':'Enable oil alerts');}
+  }
+  const cb=$('oilChangedBtn'); if(cb)cb.textContent=ar?'غيرت الزيت ✓':'Oil changed ✓';
+  maybeNotifyOil(rem);
+}
+function maybeNotifyOil(rem){
+  if(rem==null||rem>100)return;
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  const st=S.settings||{};
+  const key=`${st.oilBaseKm||0}|${st.oilKm}|${todayKey()}`;
+  if(st.oilNotifyKey===key)return;
+  st.oilNotifyKey=key; save();
+  const ar=lang()!=='en';
+  const body=rem>0?(ar?`باقي عليك ${fmt(rem)} كيلو على تغيير الزيت`:`${fmt(rem)} km left before oil change`)
+    :(ar?`عديت ميعاد تغيير الزيت بـ ${fmt(Math.abs(rem))} كيلو`:`Oil change overdue by ${fmt(Math.abs(rem))} km`);
+  try{
+    if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+      navigator.serviceWorker.ready.then(reg=>reg.showNotification(ar?'تغيير الزيت':'Oil change',{body,icon:'icon-192.png',tag:'oil-change'})).catch(()=>{try{new Notification(ar?'تغيير الزيت':'Oil change',{body,icon:'icon-192.png',tag:'oil-change'})}catch(e){}});
+    }else new Notification(ar?'تغيير الزيت':'Oil change',{body,icon:'icon-192.png',tag:'oil-change'});
+  }catch(e){}
+}
+['oilPrice','oilKm'].forEach(id=>{
+  $(id).addEventListener('input',()=>{
+    const v=parseFloat($(id).value);
+    S.settings[id]=(Number.isFinite(v)&&v>=0)?Math.round(v*100)/100:0;
+    save(); calc();
+  });
+});
+$('oilNotifyBtn').addEventListener('click',async()=>{
+  if(!('Notification' in window))return;
+  try{await Notification.requestPermission()}catch(e){}
+  S.settings.oilNotifyKey=''; save(); renderOilAlert();
+});
+$('oilChangedBtn').addEventListener('click',()=>{
+  S.settings.oilBaseKm=totalKmDriven();
+  S.settings.oilNotifyKey='';
+  save(); calc();
+});
+/* تذكير وقت الشغل: نوتيفيكيشن + بانر جوه الأبلكيشن، مرة في اليوم */
+function workReminderBody(){
+  const ar=lang()!=='en', st=S.settings||{};
+  if(st.hideBalance)return ar?'وقت الشغل، يلا بينا':'Work time, let\'s go';
+  const debt=S.debts.reduce((a,d)=>a+Math.max(+d.amt||0,0),0);
+  const savedTotal=Object.values(S.saved).reduce((a,v)=>a+v,0);
+  const left=Math.max(debt-savedTotal,0);
+  const tk=todayKey();
+  const workDays=Object.entries(S.days).filter(([k,v])=>v==='work'&&k>=tk&&S.saved[k]==null).length;
+  const netTarget=(left>0&&workDays)?Math.ceil(left/workDays):0;
+  let body=ar?`باقي عليك ${fmt(left)} جنيه`:`${fmt(left)} EGP left`;
+  if(netTarget)body+=ar?` · الصافي المطلوب النهاردة ${fmt(netTarget)} جنيه`:` · net needed today ${fmt(netTarget)} EGP`;
+  const rem=oilRemaining();
+  if(rem!=null&&rem<=100)body+=rem>0?(ar?` · باقي عليك ${fmt(rem)} كيلو على تغيير الزيت`:` · ${fmt(rem)} km left before oil change`)
+    :(ar?` · عديت ميعاد تغيير الزيت بـ ${fmt(Math.abs(rem))} كيلو`:` · oil change overdue by ${fmt(Math.abs(rem))} km`);
+  return body;
+}
+function renderWorkReminder(){
+  const st=S.settings||{}, ar=lang()!=='en';
+  const inp=$('workTime'); if(inp&&document.activeElement!==inp)inp.value=st.workTime||'';
+  const btn=$('workNotifyBtn'), msg=$('workNotifyMsg');
+  if(btn){
+    if(!('Notification' in window)){btn.style.display='none';if(msg)msg.textContent=ar?'المتصفح ده ما بيدعمش التنبيهات':'This browser does not support notifications';}
+    else{btn.style.display='';btn.textContent=Notification.permission==='granted'?(ar?'التنبيهات شغالة ✓':'Notifications on ✓')
+      :Notification.permission==='denied'?(ar?'التنبيهات مقفولة من المتصفح':'Notifications blocked in browser')
+      :(ar?'فعّل التنبيهات':'Enable notifications');
+      if(msg)msg.textContent=st.workTime?(ar?`هيوصلك تذكير كل يوم شغل الساعة ${st.workTime} والأبلكيشن مفتوح أو في الخلفية`:`Reminder every workday at ${st.workTime} while the app is open or in background`):'';}
+  }
+  checkWorkReminder();
+}
+function checkWorkReminder(){
+  const st=S.settings||{};
+  if(!st.workTime)return;
+  const tk=todayKey();
+  if(S.days[tk]==='off')return;
+  const nowD=new Date();
+  const cur=String(nowD.getHours()).padStart(2,'0')+':'+String(nowD.getMinutes()).padStart(2,'0');
+  if(cur<st.workTime)return;
+  const key=tk+'|'+st.workTime;
+  if(st.workNotifyKey===key)return;
+  st.workNotifyKey=key; save();
+  const ar=lang()!=='en', body=workReminderBody();
+  const banner=$('workBanner'), bt=$('workBannerText');
+  if(banner&&bt){bt.textContent=(ar?'⏰ وقت الشغل — ':'⏰ Work time — ')+body;banner.hidden=false;}
+  if('Notification' in window&&Notification.permission==='granted'){
+    const title=ar?'وقت الشغل':'Work time';
+    try{
+      if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+        navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,icon:'icon-192.png',tag:'work-reminder'})).catch(()=>{try{new Notification(title,{body,icon:'icon-192.png',tag:'work-reminder'})}catch(e){}});
+      }else new Notification(title,{body,icon:'icon-192.png',tag:'work-reminder'});
+    }catch(e){}
+  }
+}
+$('workTime').addEventListener('change',()=>{
+  S.settings.workTime=$('workTime').value||'';
+  S.settings.workNotifyKey='';
+  save(); renderWorkReminder();
+});
+$('workNotifyBtn').addEventListener('click',async()=>{
+  if(!('Notification' in window))return;
+  try{await Notification.requestPermission()}catch(e){}
+  S.settings.workNotifyKey=''; S.settings.oilNotifyKey='';
+  save(); renderWorkReminder(); renderOilAlert();
+});
+setInterval(()=>{checkWorkReminder()},30000);
+syncOilInputs();
 syncInputsFromToday();
 
-function oil(){return Math.round(num('km')*240/750)}
+function oil(){return oilForKm(num('km'))}
 function expenses(){return Math.round(num('fuel')+num('food')+num('other'))+oil()}
 function dayNet(){return num('income')-expenses()}
 
@@ -1322,6 +1487,8 @@ function calc(){
   $('goalBar').style.transform=`scaleX(${debt?Math.max(0,Math.min(savedTotal/debt,1)):0})`;
   renderWeek(netTarget);
   renderSaveStatus();
+  renderOilAlert();
+  renderWorkReminder();
 }
 /* عين إخفاء/إظهار الرصيد في كارت الديون */
 const EYE_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -1344,16 +1511,16 @@ renderEye();
 const I18N={
 ar:{cal:'التقويم',calIncome:'التقويم والدخل',brandSub:'ديونك · أيامك · صافيك',hDebtLbl:'الباقي من الديون',workDaysLeft:'أيام شغل باقية',egp:'جنيه',netDay:'الصافي المطلوب كل يوم شغل',work:'شغل',off:'إجازة',
 income:'الدخل',dayGross:'إجمالي اليوم',goal:'الهدف',exp:'المصاريف',fuel:'بنزين',food:'أكل',km:'كيلومترات',
-other:'مصاريف تانية',oil:'احتياطي الزيت',total:'الإجمالي',debts:'الديون',addDebt:'+ دين',paid:'اتسدد',
+other:'مصاريف تانية',oil:'احتياطي الزيت',oilPrice:'سعر غيار الزيت',oilKm:'يمشي بيه كام كيلو',total:'الإجمالي',debts:'الديون',addDebt:'+ دين',paid:'اتسدد',
 left:'الباقي',workDays:'أيام الشغل',day:'يوم',sum:'ملخص',dayNet:'صافي اليوم',netGoal:'هدف الصافي',
 saveDay:'حفظ اليوم',saveIncome:'حفظ الدخل',saveExpenses:'إضافة مصاريف اليوم',weekSum:'ملخص الأسبوع',weekNet:'صافي الأسبوع',avgNet:'متوسط الصافي / يوم',settings:'الإعدادات',theme:'المظهر',light:'فاتح',dark:'غامق',color:'اللون',
-motion:'الموشن',lang:'اللغة',reset:'تصفير البيانات',version:'النسخة',checkUpdate:'فحص التحديث',title:'حاسبة صافي اليوم'},
+motion:'الموشن',lang:'اللغة',workTime:'تذكير وقت الشغل',reset:'تصفير البيانات',version:'النسخة',checkUpdate:'فحص التحديث',title:'حاسبة صافي اليوم'},
 en:{cal:'Calendar',calIncome:'Calendar & income',brandSub:'Debts · days · net',hDebtLbl:'Debt remaining',workDaysLeft:'Work days left',egp:'EGP',netDay:'Net needed each workday',work:'Work',off:'Off',
 income:'Income',dayGross:'Day gross',goal:'Goal',exp:'Expenses',fuel:'Fuel',food:'Food',km:'Kilometers',
-other:'Other expenses',oil:'Oil reserve',total:'Total',debts:'Debts',addDebt:'+ Debt',paid:'Paid',
+other:'Other expenses',oil:'Oil reserve',oilPrice:'Oil change price',oilKm:'Oil lasts (km)',total:'Total',debts:'Debts',addDebt:'+ Debt',paid:'Paid',
 left:'Remaining',workDays:'Work days',day:'days',sum:'Summary',dayNet:'Day net',netGoal:'Net goal',
 saveDay:'Save day',saveIncome:'Save income',saveExpenses:'Add today expenses',weekSum:'Week summary',weekNet:'Week net',avgNet:'Average net / day',settings:'Settings',theme:'Theme',light:'Light',dark:'Dark',color:'Color',
-motion:'Motion',lang:'Language',reset:'Reset data',version:'Version',checkUpdate:'Check for updates',title:'Daily Net Calculator'}};
+motion:'Motion',lang:'Language',workTime:'Work time reminder',reset:'Reset data',version:'Version',checkUpdate:'Check for updates',title:'Daily Net Calculator'}};
 function applyLang(){
   const l=lang(), h=document.documentElement;
   h.lang=l; h.dir=l==='en'?'ltr':'rtl';
@@ -1422,6 +1589,7 @@ window.SafiApp={
     S=normalizeState(state);
     save('remote');
     ['income','fuel','food','km','other'].forEach(id=>{$(id).value=S[id]||''});
+    syncOilInputs();
     syncInputsFromToday();
     applySettings(); applyLang();
   }
@@ -2061,7 +2229,7 @@ initFirebase();
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.4.8';
+const APP_VERSION='1.4.9';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};

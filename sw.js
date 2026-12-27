@@ -1,7 +1,7 @@
 /* حاسبة صافي اليوم — Service Worker
    عند إصدار نسخة جديدة: غيّر VERSION هنا، وAPP_VERSION في
    shift-net-calculator.html، وversion في version.json (نفس الرقم في التلاتة). */
-const VERSION = '1.4.8';
+const VERSION = '1.4.9';
 const CACHE = 'shift-net-v' + VERSION;
 const CORE = [
   './shift-net-calculator.html',
