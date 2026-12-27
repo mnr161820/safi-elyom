@@ -11,7 +11,7 @@
   var st=(JSON.parse(localStorage.getItem('shift-net-v3')||'{}').settings)||{};
   /* أول فتح من غير حساب: صفحة تسجيل الدخول من أول لحظة، مش البرنامج فاضي وبعدين تطلع */
   var _m=JSON.parse(localStorage.getItem('shift-net-sync-v1')||'{}');
-  if(!_m.ownerUid&&!_m.loginSeen)document.documentElement.classList.add('login-first');
+  if(!_m.ownerUid&&!_m.loginChoiceMade)document.documentElement.classList.add('login-first');
   var dark=st.theme!=='light';
   var h=document.documentElement;
   h.dataset.theme=dark?'dark':'light';
@@ -500,6 +500,7 @@ body.ready .topbar{animation:rise .5s var(--glide) both}
   background:rgba(3,10,7,.58);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
   opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s var(--ease),visibility .32s}
 #authGate.open,html.login-first #authGate{opacity:1;visibility:visible;pointer-events:auto}
+#authGate.login-required .auth-close{display:none}
 .auth-card{width:min(432px,100%);max-height:calc(100dvh - 36px);overflow:auto;border-radius:36px;
   background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--line);
   box-shadow:0 38px 80px -34px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);
@@ -1870,7 +1871,7 @@ html[data-skin="neon"] .splash-mark{background:linear-gradient(135deg,#ec4899,#a
           <input id="workTime" type="time" style="font:inherit;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit"></div>
         <button class="btn ghost" id="workNotifyBtn">فعّل التنبيهات</button>
         <div class="upd-msg" id="workNotifyMsg" role="status"></div>
-        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.7.1</span></div>
+        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.7.2</span></div>
         <button class="btn ghost" id="checkUpdate" data-i18n="checkUpdate">فحص التحديث</button>
         <div class="upd-msg" id="updateMsg" role="status"></div>
         <button class="btn danger" id="resetData" data-i18n="reset">تصفير البيانات</button>
@@ -2768,7 +2769,7 @@ conflictEmptyTitle:'بيانات الجهاز مش مربوطة بالحساب �
 needEmail:'اكتب الإيميل الأول.',badEmail:'الإيميل شكله مش مظبوط.',shortPass:'كلمة السر لازم تكون 6 حروف على الأقل.',
 working:'لحظة…',welcome:'تمام، سجلت دخولك.',created:'اتعمل الحساب وسجلت دخولك.',verify:'بعتنا إيميل تأكيد، راجع بريدك.',
 resetSent:'بعتنا لينك تغيير كلمة السر على إيميلك.',signedOut:'سجلت خروجك. بيانات حسابك محفوظة ومش هتظهر في وضع الضيف.',
-loadError:'مش قادر يوصل لخدمة الحساب دلوقتي. تقدر تكمل كضيف وتحاول تاني.',
+loadError:'مش قادر يوصل لخدمة الحساب دلوقتي. تقدر تكمل كضيف وتحاول تاني.',chooseFirst:'سجّل دخولك أو دوس «أكمل كضيف» عشان تكمل.',
 errors:{'auth/invalid-credential':'الإيميل أو كلمة السر غلط.','auth/user-not-found':'مفيش حساب بالإيميل ده.',
 'auth/wrong-password':'كلمة السر غلط.','auth/email-already-in-use':'الإيميل ده عنده حساب، سجّل دخول.',
 'auth/weak-password':'كلمة السر ضعيفة، خليها 6 حروف على الأقل.','auth/invalid-email':'الإيميل شكله مش مظبوط.',
@@ -2788,7 +2789,7 @@ conflictEmptyTitle:'Device data is not linked to this account',conflictEmptyText
 needEmail:'Enter your email first.',badEmail:'That email does not look valid.',shortPass:'Password must be at least 6 characters.',
 working:'One moment…',welcome:'You are signed in.',created:'Account created and signed in.',verify:'We sent a verification email.',
 resetSent:'We sent a password reset link to your email.',signedOut:'Signed out. Your account data is saved and will not show in guest mode.',
-loadError:'Cannot reach the account service now. Continue as guest and try again.',
+loadError:'Cannot reach the account service now. Continue as guest and try again.',chooseFirst:'Sign in or tap “Continue as guest” to continue.',
 errors:{'auth/invalid-credential':'Email or password is incorrect.','auth/user-not-found':'No account uses that email.',
 'auth/wrong-password':'Incorrect password.','auth/email-already-in-use':'That email already has an account. Sign in.',
 'auth/weak-password':'Password is too weak; use at least 6 characters.','auth/invalid-email':'That email does not look valid.',
@@ -2802,7 +2803,7 @@ const configured=['apiKey','authDomain','projectId','appId'].every(k=>{
   const v=String(FIREBASE_CONFIG[k]||'').trim();
   return v && !/YOUR_|PLACEHOLDER/i.test(v);
 });
-let meta={deviceId:'',ownerUid:'',guestChoice:false,loginSeen:false,baselines:{},lastSyncAt:{}};
+let meta={deviceId:'',ownerUid:'',guestChoice:false,loginSeen:false,loginChoiceMade:false,baselines:{},lastSyncAt:{}};
 try{Object.assign(meta,JSON.parse(localStorage.getItem(META_KEY)||'{}'))}catch(e){}
 if(!meta.deviceId){
   meta.deviceId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
@@ -2812,9 +2813,14 @@ if(!meta.baselines||typeof meta.baselines!=='object')meta.baselines={};
 if(!meta.lastSyncAt||typeof meta.lastSyncAt!=='object')meta.lastSyncAt={};
 const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta))}catch(e){}};
 saveMeta();
-/* loginSeen بيتعلم بس باختيار صريح: دخول ناجح، أو أكمل كضيف، أو قفل صفحة الدخول.
-   العزل التلقائي للضيف ما يعلموش، فأول فتح حقيقي يوري صفحة الدخول الأول. */
-function markLoginSeen(){if(!meta.loginSeen){meta.loginSeen=true;saveMeta()}}
+/* اختيار الدخول الأول إلزامي: لازم دخول ناجح أو «أكمل كضيف» صراحة.
+   علامة جديدة loginChoiceMade عشان اللي قفل × في نسخة قبل كده تظهر له
+   الصفحة مرة واحدة بعد التحديث ويختار، بدل ما يدخل عادي من غير اختيار. */
+let loginChoiceRequired=!meta.ownerUid&&!meta.loginChoiceMade;
+function markLoginSeen(){
+  loginChoiceRequired=false;
+  if(!meta.loginSeen||!meta.loginChoiceMade){meta.loginSeen=true;meta.loginChoiceMade=true;saveMeta()}
+}
 
 /* عزل الخصوصية: حالة الضيف وحالة كل حساب في أماكن منفصلة،
    والحالة النشطة بس هي اللي بتتعرض. بيانات الحساب ما تتسربش للضيف. */
@@ -2977,20 +2983,28 @@ function setBusy(next){
 }
 function openGate(autoFirst){
   renderText();
+  els.gate.classList.toggle('login-required',loginChoiceRequired&&!currentUser);
   els.gate.classList.add('open');
   els.gate.setAttribute('aria-hidden','false');
   if(!autoFirst&&!currentUser&&configured)setTimeout(()=>els.email.focus({preventScroll:true}),350);
 }
 function closeGate(){
+  if(loginChoiceRequired&&!currentUser){
+    els.gate.classList.add('login-required','open');
+    els.gate.setAttribute('aria-hidden','false');
+    setMsg(t().chooseFirst,'bad');
+    return false;
+  }
+  els.gate.classList.remove('login-required');
   const wasOpen=els.gate.classList.contains('open');
   document.documentElement.classList.remove('login-first');
   els.gate.classList.remove('open');
   els.gate.setAttribute('aria-hidden','true');
   if(wasOpen&&els.gate.contains(document.activeElement))els.accountChip.focus({preventScroll:true});
 }
-/* صفحة الدخول بتظهر الأول في أول فتح من غير حساب بس (من أول لحظة،
-   مش بعد دخول البرنامج). المسجل يفضل جوه، واللي اختار ضيف يكمل
-   من غير مقاطعة، وبعد كده زر الحساب بس هو اللي يفتحها. */
+/* صفحة الدخول بتظهر الأول لحد ما يختار دخول أو ضيف صراحة، وما تتقفلش
+   بـ× ولا بره الكارت ولا Escape. بعد الاختيار زر الحساب بس هو اللي يفتحها
+   وساعتها × يقفلها عادي. المسجل يفضل جوه من غير ما يشوفها. */
 function errorText(err){
   const code=err&&err.code?err.code:'';
   return t().errors[code]||t().loadError;
@@ -3176,8 +3190,9 @@ els.tabUp.onclick=()=>setMode('up');
 els.accountBtn.onclick=()=>openGate();
 els.accountChip.onclick=()=>openGate();
 els.close.onclick=()=>{
+  if(loginChoiceRequired&&!currentUser){closeGate();return}
   if(!currentUser)isolateGuest();
-  markLoginSeen();closeGate();
+  closeGate();
 };
 els.guest.onclick=()=>{isolateGuest();markLoginSeen();closeGate()};
 els.gate.addEventListener('click',e=>{if(e.target===els.gate)els.close.onclick()});
@@ -3277,10 +3292,10 @@ addEventListener('pagehide',()=>{
 els.setup.hidden=configured;
 setMode('in');setBusy(!configured);renderText();
 if(!configured)setStatus('setup');
-/* أول فتح من غير حساب: صفحة تسجيل الدخول الأول، وبعدها يكمل
-   (دخول أو أكمل كضيف). اللي عنده حساب على الجهاز ما يشوفهاش. */
+/* أول فتح من غير اختيار صريح: صفحة تسجيل الدخول الأول وإلزامية.
+   اللي عنده حساب على الجهاز ما يشوفهاش. */
 if(meta.ownerUid)markLoginSeen();
-else if(!meta.loginSeen)openGate(true);
+else if(loginChoiceRequired)openGate(true);
 /* تحميل Firebase بعد ما الواجهة تستقر، مش مع أول رسم */
 if('requestIdleCallback' in window)requestIdleCallback(()=>initFirebase(),{timeout:2500});
 else setTimeout(initFirebase,900);
@@ -3290,7 +3305,7 @@ else setTimeout(initFirebase,900);
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.7.1';
+const APP_VERSION='1.7.2';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};
