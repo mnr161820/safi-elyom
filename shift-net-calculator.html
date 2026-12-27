@@ -9,6 +9,9 @@
 /* لون شريطي الشاشة فوق وتحت يتبع مظهر الأبلكيشن نفسه من أول لحظة */
 (function(){try{
   var st=(JSON.parse(localStorage.getItem('shift-net-v3')||'{}').settings)||{};
+  /* أول فتح من غير حساب: صفحة تسجيل الدخول من أول لحظة، مش البرنامج فاضي وبعدين تطلع */
+  var _m=JSON.parse(localStorage.getItem('shift-net-sync-v1')||'{}');
+  if(!_m.ownerUid&&!_m.loginSeen)document.documentElement.classList.add('login-first');
   var dark=st.theme!=='light';
   var h=document.documentElement;
   h.dataset.theme=dark?'dark':'light';
@@ -496,13 +499,13 @@ body.ready .topbar{animation:rise .5s var(--glide) both}
 #authGate{position:fixed;inset:0;z-index:90;display:grid;place-items:end center;padding:18px;
   background:rgba(3,10,7,.58);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
   opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s var(--ease),visibility .32s}
-#authGate.open{opacity:1;visibility:visible;pointer-events:auto}
+#authGate.open,html.login-first #authGate{opacity:1;visibility:visible;pointer-events:auto}
 .auth-card{width:min(432px,100%);max-height:calc(100dvh - 36px);overflow:auto;border-radius:36px;
   background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--line);
   box-shadow:0 38px 80px -34px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);
   padding:28px 26px calc(26px + env(safe-area-inset-bottom));transform:translateY(28px) scale(.985);
   transition:transform .42s var(--spring)}
-#authGate.open .auth-card{transform:none}
+#authGate.open .auth-card,html.login-first #authGate .auth-card{transform:none}
 .auth-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px}
 .auth-kicker{font-size:11.5px;font-weight:800;letter-spacing:.08em;color:var(--gold);text-transform:uppercase}
 .auth-title{font-size:28px;font-weight:700;line-height:1.2;margin-top:6px}
@@ -1867,7 +1870,7 @@ html[data-skin="neon"] .splash-mark{background:linear-gradient(135deg,#ec4899,#a
           <input id="workTime" type="time" style="font:inherit;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit"></div>
         <button class="btn ghost" id="workNotifyBtn">فعّل التنبيهات</button>
         <div class="upd-msg" id="workNotifyMsg" role="status"></div>
-        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.7.0</span></div>
+        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.7.1</span></div>
         <button class="btn ghost" id="checkUpdate" data-i18n="checkUpdate">فحص التحديث</button>
         <div class="upd-msg" id="updateMsg" role="status"></div>
         <button class="btn danger" id="resetData" data-i18n="reset">تصفير البيانات</button>
@@ -2799,7 +2802,7 @@ const configured=['apiKey','authDomain','projectId','appId'].every(k=>{
   const v=String(FIREBASE_CONFIG[k]||'').trim();
   return v && !/YOUR_|PLACEHOLDER/i.test(v);
 });
-let meta={deviceId:'',ownerUid:'',guestChoice:false,baselines:{},lastSyncAt:{}};
+let meta={deviceId:'',ownerUid:'',guestChoice:false,loginSeen:false,baselines:{},lastSyncAt:{}};
 try{Object.assign(meta,JSON.parse(localStorage.getItem(META_KEY)||'{}'))}catch(e){}
 if(!meta.deviceId){
   meta.deviceId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
@@ -2809,6 +2812,9 @@ if(!meta.baselines||typeof meta.baselines!=='object')meta.baselines={};
 if(!meta.lastSyncAt||typeof meta.lastSyncAt!=='object')meta.lastSyncAt={};
 const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta))}catch(e){}};
 saveMeta();
+/* loginSeen بيتعلم بس باختيار صريح: دخول ناجح، أو أكمل كضيف، أو قفل صفحة الدخول.
+   العزل التلقائي للضيف ما يعلموش، فأول فتح حقيقي يوري صفحة الدخول الأول. */
+function markLoginSeen(){if(!meta.loginSeen){meta.loginSeen=true;saveMeta()}}
 
 /* عزل الخصوصية: حالة الضيف وحالة كل حساب في أماكن منفصلة،
    والحالة النشطة بس هي اللي بتتعرض. بيانات الحساب ما تتسربش للضيف. */
@@ -2969,20 +2975,22 @@ function setBusy(next){
   });
   els.submit.textContent=busy?t().working:(mode==='up'?t().create:t().signIn);
 }
-function openGate(){
+function openGate(autoFirst){
   renderText();
   els.gate.classList.add('open');
   els.gate.setAttribute('aria-hidden','false');
-  if(!currentUser&&configured)setTimeout(()=>els.email.focus({preventScroll:true}),350);
+  if(!autoFirst&&!currentUser&&configured)setTimeout(()=>els.email.focus({preventScroll:true}),350);
 }
 function closeGate(){
   const wasOpen=els.gate.classList.contains('open');
+  document.documentElement.classList.remove('login-first');
   els.gate.classList.remove('open');
   els.gate.setAttribute('aria-hidden','true');
   if(wasOpen&&els.gate.contains(document.activeElement))els.accountChip.focus({preventScroll:true});
 }
-/* البوابة ما تفتحش تلقائيًا بعد دخول البرنامج. زر الحساب بس
-   هو اللي يفتحها، فالمسجل يفضل جوه والضيف يكمل من غير مقاطعة. */
+/* صفحة الدخول بتظهر الأول في أول فتح من غير حساب بس (من أول لحظة،
+   مش بعد دخول البرنامج). المسجل يفضل جوه، واللي اختار ضيف يكمل
+   من غير مقاطعة، وبعد كده زر الحساب بس هو اللي يفتحها. */
 function errorText(err){
   const code=err&&err.code?err.code:'';
   return t().errors[code]||t().loadError;
@@ -3150,7 +3158,7 @@ async function initFirebase(){
     authMod.onAuthStateChanged(auth,user=>{
       currentUser=user||null;setBusy(false);renderAccount();
       if(user){
-        meta.guestChoice=false;saveMeta();
+        meta.guestChoice=false;markLoginSeen();saveMeta();
         prepareAccount(user);
         if(els.gate.classList.contains('open')&&!pendingRemote)closeGate();
         startSync(user);
@@ -3165,13 +3173,13 @@ async function initFirebase(){
 
 els.tabIn.onclick=()=>setMode('in');
 els.tabUp.onclick=()=>setMode('up');
-els.accountBtn.onclick=openGate;
-els.accountChip.onclick=openGate;
+els.accountBtn.onclick=()=>openGate();
+els.accountChip.onclick=()=>openGate();
 els.close.onclick=()=>{
   if(!currentUser)isolateGuest();
-  closeGate();
+  markLoginSeen();closeGate();
 };
-els.guest.onclick=()=>{isolateGuest();closeGate()};
+els.guest.onclick=()=>{isolateGuest();markLoginSeen();closeGate()};
 els.gate.addEventListener('click',e=>{if(e.target===els.gate)els.close.onclick()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&els.gate.classList.contains('open'))els.close.onclick()});
 els.form.addEventListener('submit',async e=>{
@@ -3231,7 +3239,7 @@ els.signOut.onclick=async()=>{
   try{
     if(isDirty()&&!pendingRemote)await uploadLocal(false);
     await fb.signOut(auth);
-    meta.guestChoice=true;saveMeta();closeGate();setMsg(t().signedOut,'ok');
+    meta.guestChoice=true;markLoginSeen();saveMeta();closeGate();setMsg(t().signedOut,'ok');
   }catch(err){setMsg(errorText(err),'bad')}
   finally{setBusy(false)}
 };
@@ -3269,6 +3277,10 @@ addEventListener('pagehide',()=>{
 els.setup.hidden=configured;
 setMode('in');setBusy(!configured);renderText();
 if(!configured)setStatus('setup');
+/* أول فتح من غير حساب: صفحة تسجيل الدخول الأول، وبعدها يكمل
+   (دخول أو أكمل كضيف). اللي عنده حساب على الجهاز ما يشوفهاش. */
+if(meta.ownerUid)markLoginSeen();
+else if(!meta.loginSeen)openGate(true);
 /* تحميل Firebase بعد ما الواجهة تستقر، مش مع أول رسم */
 if('requestIdleCallback' in window)requestIdleCallback(()=>initFirebase(),{timeout:2500});
 else setTimeout(initFirebase,900);
@@ -3278,7 +3290,7 @@ else setTimeout(initFirebase,900);
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.7.0';
+const APP_VERSION='1.7.1';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};
