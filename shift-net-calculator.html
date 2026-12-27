@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حاسبة صافي اليوم</title>
-<meta name="theme-color" id="themeColor" content="#070b08">
+<meta name="theme-color" id="themeColor" content="#0b1220">
 <script>
 /* لون شريطي الشاشة فوق وتحت يتبع مظهر الأبلكيشن نفسه من أول لحظة */
 (function(){try{
@@ -14,7 +14,7 @@
   h.dataset.theme=dark?'dark':'light';
   h.dataset.accent=st.accent||'green';
   if(st.lang==='en'){h.lang='en';h.dir='ltr'}
-  var bg=dark?'#070b08':'#eef2ec';
+  var bg=dark?'#0b1220':'#eef4f8';
   h.style.background=bg;
   document.getElementById('themeColor').content=bg;
 }catch(e){}})();
@@ -1159,6 +1159,106 @@ nav{padding:7px}
 nav button{padding:9px 0}
 nav button svg{width:21px;height:21px}
 nav button.active,html[data-theme="dark"] nav button.active{font-size:12.5px}
+
+/* ── تظبيط ألوان مداري v1.5.7 — مريحة وواضحة غامق وفاتح ──
+   شيلنا النيون الصارخ والأسود التقيل: كحلي هادي، نعناعي/أزرق
+   أهدى، نصوص أوضح، وفاتح نظيف بنفس الروح. */
+:root{--mint:#0f766e;--mint-bright:#34d399;--sky:#2563eb}
+html[data-theme="dark"]{
+  --bg:#0b1220;--card:#121e33;--card2:#0f1a2c;--ink:#eef4ff;--muted:#b8c7dd;--faint:#8fa3bf;
+  --line:#263855;--input:#0d1729;--ph:#7186a3;--nav:#101c30;--shadow:rgba(2,6,16,.55);
+  --mint:#5eead4;--mint-bright:#34d399;--lime-bright:#34d399;--lime-ink:#06251a;--sky:#7db4fb;--good:#34d399;--lime:#5eead4;--cyan:#7db4fb;--cyan-soft:#13263f;
+  --accent:#5eead4;--accent-soft:#12312b;
+}
+html[data-theme="dark"][data-accent="green"]{--accent:#5eead4;--accent-soft:#12312b}
+html[data-theme="light"]{
+  --bg:#eef4f8;--card:#ffffff;--card2:#f2f7fa;--ink:#10233b;--muted:#4d647c;--faint:#7d93a9;
+  --line:#d7e3ee;--input:#f2f7fa;--ph:#9db2c5;--nav:#ffffff;--shadow:rgba(16,42,72,.16);
+  --mint:#0f766e;--mint-bright:#10b981;--lime-bright:#10b981;--lime-ink:#ffffff;--sky:#2563eb;--good:#0f766e;--lime:#0f766e;--cyan:#2563eb;--cyan-soft:#e3eefc;
+  --accent:#0f766e;--accent-soft:#dff3ec;
+}
+html[data-accent="green"]{--accent:#0f766e;--accent-soft:#dff3ec}
+body{background:
+  radial-gradient(1.5px 1.5px at 12% 8%,rgba(255,255,255,.35),transparent 60%),
+  radial-gradient(1px 1px at 82% 14%,rgba(255,255,255,.28),transparent 60%),
+  radial-gradient(1.5px 1.5px at 64% 4%,rgba(255,255,255,.24),transparent 60%),
+  radial-gradient(85% 42% at 0% 0%,rgba(96,165,250,.16),transparent 62%),
+  radial-gradient(75% 38% at 100% 30%,rgba(52,211,153,.09),transparent 62%),
+  linear-gradient(175deg,#0e1830 0%,#0b1220 55%,#0a101d 100%)}
+html[data-theme="light"] body{background:
+  radial-gradient(85% 42% at 0% 0%,rgba(147,197,253,.35),transparent 62%),
+  radial-gradient(75% 38% at 100% 30%,rgba(110,231,183,.28),transparent 62%),
+  linear-gradient(175deg,#f4f8fb,#e8f1f5 70%)}
+body::before{background:radial-gradient(circle,rgba(96,165,250,.22),transparent 65%);opacity:.25}
+body::after{background:radial-gradient(circle,rgba(52,211,153,.18),transparent 65%);opacity:.22}
+.mark{background:linear-gradient(140deg,#34d399,#60a5fa);color:#06251a}
+.account-avatar{background:linear-gradient(140deg,#34d399,#60a5fa);color:#06251a}
+.settings-btn.active{background:#34d399;color:#06251a}
+.cyber-badge{border-color:color-mix(in srgb,var(--mint) 45%,transparent)}
+.hero .eye-btn{border-color:color-mix(in srgb,var(--mint) 45%,transparent)}
+.orb-ring::before{border-color:rgba(96,165,250,.22)}
+.orb-ring::after{border-color:rgba(52,211,153,.18)}
+html[data-theme="light"] .orb-ring::before{border-color:rgba(37,99,235,.25)}
+html[data-theme="light"] .orb-ring::after{border-color:rgba(15,118,110,.25)}
+.orb-track{fill:rgba(13,24,44,.66);stroke:rgba(148,184,230,.18)}
+html[data-theme="light"] .orb-track{fill:rgba(255,255,255,.82);stroke:rgba(37,99,235,.16)}
+.orb-tip{stroke:#34d399}
+.hero .total{color:#f4f8ff;-webkit-text-fill-color:#f4f8ff}
+html[data-theme="light"] .hero .total{color:#10233b;-webkit-text-fill-color:#10233b}
+.today-capsule{background:linear-gradient(160deg,#152741,#101e33 75%);border-color:rgba(52,211,153,.38)}
+html[data-theme="light"] .today-capsule{background:linear-gradient(160deg,#17365c,#102a47);border-color:rgba(52,211,153,.45)}
+.tc-k{color:#d3e2f5}
+.tc-badge{background:rgba(52,211,153,.18);color:#6ee7b7}
+.tc-badge.off{background:rgba(96,165,250,.2);color:#93c5fd}
+.tc-badge.none{background:rgba(184,199,221,.18);color:#c3d2e6}
+.tc-v small{color:#b8c7dd}
+.hpill{border-color:rgba(52,211,153,.32);background:rgba(18,30,51,.72);color:#6ee7b7}
+html[data-theme="light"] .hpill{background:rgba(255,255,255,.85);color:#0f766e;border-color:rgba(15,118,110,.3)}
+.card{border-color:color-mix(in srgb,var(--mint) 18%,var(--line))}
+.income-panel{border-color:color-mix(in srgb,var(--mint) 22%,var(--line))}
+.day{border-color:var(--line)}
+html[data-theme="light"] .day{background:rgba(255,255,255,.75)}
+.day.work{background:rgba(52,211,153,.18);border-color:#34d399;color:#6ee7b7}
+html[data-theme="light"] .day.work{background:#d9f5e8;border-color:#10b981;color:#065f46}
+.day.off{background:rgba(96,165,250,.14);border-color:rgba(125,180,251,.65);color:#93c5fd}
+html[data-theme="light"] .day.off{background:#e3eefc;border-color:#93c5fd;color:#1d4ed8}
+.day.today,.day.work.today,.day.off.today{background:#34d399;border-color:#34d399;color:#06251a;box-shadow:0 0 16px rgba(52,211,153,.3)}
+html[data-theme="light"] .day.today,html[data-theme="light"] .day.work.today,html[data-theme="light"] .day.off.today{background:#10b981;border-color:#10b981;color:#ffffff;box-shadow:0 6px 16px -8px rgba(16,185,129,.7)}
+.day.today .dot{background:#06251a}
+html[data-theme="light"] .day.today .dot{background:#ffffff}
+.legend .w,.day-status .sw.work{background:#34d399}
+html[data-theme="light"] .legend .w,html[data-theme="light"] .day-status .sw.work{background:#10b981}
+.legend .o,.day-status .sw.off{background:rgba(96,165,250,.2);box-shadow:inset 0 0 0 1.5px rgba(125,180,251,.65)}
+html[data-theme="light"] .legend .o,html[data-theme="light"] .day-status .sw.off{background:#e3eefc;box-shadow:inset 0 0 0 1.5px #93c5fd}
+.arrow{border-color:color-mix(in srgb,var(--mint) 35%,var(--line))}
+.btn{background:linear-gradient(140deg,#34d399,#2dd4bf);color:#06251a}
+html[data-theme="light"] .btn{background:linear-gradient(140deg,#10b981,#0d9488);color:#ffffff}
+.tile{border-color:color-mix(in srgb,var(--mint) 16%,var(--line))}
+.tile.wide{background:linear-gradient(150deg,#123c31,#12314a);color:#eafff5}
+html[data-theme="light"] .tile.wide{background:linear-gradient(150deg,#0f766e,#1e4a7a);color:#ffffff}
+.diff.good{background:#34d399;color:#06251a}
+html[data-theme="light"] .diff.good{background:#d9f5e8;color:#065f46}
+.seg button.on{background:#34d399;color:#06251a}
+html[data-theme="light"] .seg button.on{background:#10b981;color:#ffffff}
+.toggle.on{background:#34d399}
+html[data-theme="light"] .toggle.on{background:#10b981}
+.auth-tabs button.on{background:#34d399;color:#06251a}
+html[data-theme="light"] .auth-tabs button.on{background:#10b981;color:#ffffff}
+nav{background:#101c30;border-color:rgba(52,211,153,.26)}
+html[data-theme="light"] nav{background:#ffffff;border-color:#d7e3ee;box-shadow:0 18px 36px -22px rgba(16,42,72,.35)}
+nav button{color:#a8bad2}
+html[data-theme="light"] nav button{color:#5b748e}
+nav button.active,html[data-theme="dark"] nav button.active{background:rgba(52,211,153,.18);color:#6ee7b7;border-color:rgba(52,211,153,.45)}
+html[data-theme="light"] nav button.active{background:#d9f5e8;color:#065f46;border-color:rgba(16,185,129,.45)}
+#splash{background:radial-gradient(80% 55% at 85% -10%,rgba(96,165,250,.24),transparent 55%),radial-gradient(70% 45% at 10% 90%,rgba(52,211,153,.16),transparent 55%),linear-gradient(165deg,#0e1830,#0a101d 75%)}
+.splash-mark{background:linear-gradient(140deg,#34d399,#60a5fa)}
+.splash-orbit::before{border-color:rgba(52,211,153,.45)}
+.splash-orbit::after{border-color:rgba(96,165,250,.38)}
+.splash-line i{background:linear-gradient(90deg,#34d399,#60a5fa)}
+.card{background:var(--card)}
+html[data-theme="dark"] .day.work{background:rgba(52,211,153,.18);border-color:#34d399;color:#6ee7b7}
+html[data-theme="dark"] .day.off{background:rgba(96,165,250,.14);border-color:rgba(125,180,251,.65);color:#93c5fd}
+html[data-theme="dark"] .day.today,html[data-theme="dark"] .day.work.today,html[data-theme="dark"] .day.off.today{background:#34d399;border-color:#34d399;color:#06251a}
 </style>
 </head>
 <body class="on-cal">
@@ -1183,8 +1283,8 @@ nav button.active,html[data-theme="dark"] nav button.active{font-size:12.5px}
     <div class="orb-ring">
       <svg class="orb-svg" viewBox="0 0 320 320" aria-hidden="true">
         <defs><linearGradient id="orbGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#a7f3c9"/><stop offset=".45" stop-color="#2ee6a8"/>
-          <stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>
+          <stop offset="0" stop-color="#6ee7b7"/><stop offset=".45" stop-color="#34d399"/>
+          <stop offset="1" stop-color="#3b82f6"/></linearGradient></defs>
         <circle class="orb-track" cx="160" cy="160" r="146"/>
         <circle class="orb-arc" id="orbArc" cx="160" cy="160" r="146"/>
         <circle class="orb-tip" id="orbTip" cx="306" cy="160" r="7"/>
@@ -1343,7 +1443,7 @@ nav button.active,html[data-theme="dark"] nav button.active{font-size:12.5px}
           <input id="workTime" type="time" style="font:inherit;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit"></div>
         <button class="btn ghost" id="workNotifyBtn">فعّل التنبيهات</button>
         <div class="upd-msg" id="workNotifyMsg" role="status"></div>
-        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.5.6</span></div>
+        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.5.7</span></div>
         <button class="btn ghost" id="checkUpdate" data-i18n="checkUpdate">فحص التحديث</button>
         <div class="upd-msg" id="updateMsg" role="status"></div>
         <button class="btn danger" id="resetData" data-i18n="reset">تصفير البيانات</button>
@@ -2090,7 +2190,7 @@ function applySettings(){
   if(settingsInit&&motionOn()){h.classList.add('theme-anim');
     clearTimeout(h._ta); h._ta=setTimeout(()=>h.classList.remove('theme-anim'),450)}
   h.dataset.theme=st.theme; h.dataset.accent=st.accent;
-  const bg=st.theme==='dark'?'#0a100d':'#eef2ec';
+  const bg=st.theme==='dark'?'#0b1220':'#eef4f8';
   document.getElementById('themeColor').content=bg;
   h.style.background=bg;
   document.querySelectorAll('#segTheme button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.theme));
@@ -2739,7 +2839,7 @@ else setTimeout(initFirebase,900);
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.5.6';
+const APP_VERSION='1.5.7';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};
