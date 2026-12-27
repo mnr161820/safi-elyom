@@ -2221,7 +2221,7 @@ nav{left:0!important;right:0!important;width:100%!important;max-width:none!impor
 .hero,.card,.today-capsule,.income-panel{max-width:none}
 .orb-ring{width:min(84vw,430px)}
 
-/* ── NETORA v1.8.1 — العين فوق ظاهرة على حافة الشاشة ── */
+/* ── NETORA v1.0.0 — العين فوق ظاهرة على حافة الشاشة ── */
 .hero{overflow:visible!important}
 .hero .eye-btn{position:absolute!important;top:-8px!important;inset-inline-end:-16px!important;
   width:42px!important;height:42px!important;z-index:20!important;margin:0!important;
@@ -2427,7 +2427,7 @@ nav{left:0!important;right:0!important;width:100%!important;max-width:none!impor
           <input id="workTime" type="time" style="font:inherit;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit"></div>
         <button class="btn ghost" id="workNotifyBtn">فعّل التنبيهات</button>
         <div class="upd-msg" id="workNotifyMsg" role="status"></div>
-        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.8.1</span></div>
+        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.0.0</span></div>
         <button class="btn ghost" id="checkUpdate" data-i18n="checkUpdate">فحص التحديث</button>
         <div class="upd-msg" id="updateMsg" role="status"></div>
         <button class="btn danger" id="resetData" data-i18n="reset">تصفير البيانات</button>
@@ -3911,7 +3911,7 @@ else setTimeout(initFirebase,900);
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.8.1';
+const APP_VERSION='1.0.0';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};
@@ -3951,7 +3951,7 @@ async function checkForUpdate(manual){
     const res=await fetch('version.json?t='+Date.now(),{cache:'no-store'});
     if(!res.ok)throw new Error('http '+res.status);
     const remote=(await res.json()).version;
-    if(cmpVer(remote,APP_VERSION)>0){
+    if(cmpVer(remote,APP_VERSION)!==0){
       if(sessionStorage.getItem('upd-tried')===remote&&!manual)return; // منع لفة إعادة تحميل
       sessionStorage.setItem('upd-tried',remote);
       await applyUpdate(remote);
