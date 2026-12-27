@@ -682,6 +682,49 @@ html[data-theme="dark"] .legend .o{background:#16263f;box-shadow:inset 0 0 0 1.5
 .day-status .sw.off{background:#dbeafe;box-shadow:inset 0 0 0 1.5px #93c5fd}
 html[data-theme="dark"] .day-status .sw.off{background:#16263f;box-shadow:inset 0 0 0 1.5px #2f5f9e}
 .day-status .sw.none{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
+
+/* ── Performance v1.5.0 — تخفيف الواجهة ومنع الكراش/التعليق ──
+   blur على كل الكروت + توهجات ثابتة بفلتر 70px متحركة للأبد +
+   دوران لا نهائي كانوا بياكلوا GPU الموبايل وبيعملوا تقطيع/كراش.
+   الشكل نفسه، بس من غير الطبقات التقيلة. */
+body::before,body::after{filter:none;animation:none;will-change:auto;opacity:.5}
+body::before{width:260px;height:260px}
+body::after{width:230px;height:230px}
+html[data-theme="light"] body::before,html[data-theme="light"] body::after{opacity:.35}
+.card{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none;
+  box-shadow:0 14px 30px -22px var(--shadow)}
+nav{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none;
+  box-shadow:0 16px 34px -20px var(--shadow)}
+#authGate{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(3,10,7,.72)}
+.hstat{backdrop-filter:none;-webkit-backdrop-filter:none}
+.hero{will-change:auto;transform-style:flat;box-shadow:0 18px 36px -24px rgba(8,42,30,.55)}
+.hero .orbit{animation:none}
+.hero .orbit i{box-shadow:none}
+.tile,.hstat{will-change:auto;transform-style:flat}
+.bar i::after{display:none;animation:none}
+.splash-orbit::before,.splash-orbit::after,.splash-orbit i,.splash-orbit b{animation:none}
+.splash-scan{display:none}
+#splash::before,#splash::after{animation:none;opacity:.25}
+.sync-pill.busy::before{animation:none}
+/* حركات أقصر وأخف: مفيش تتابع عناصر ولا أيام عند كل تنقل */
+.page.active{animation-duration:.32s}
+.page.enter-f,.page.enter-b{animation-duration:.32s}
+.page.active .page-head{animation-duration:.3s}
+.page.active .card{animation-duration:.34s;animation-delay:0s}
+.page.active .tile,.page.active .field,.page.active .row,.page.active .set-row,.page.active .debt{animation:none}
+.grid.slide-f .day,.grid.slide-b .day{animation:none}
+.grid.slide-f,.grid.slide-b{animation-duration:.3s}
+body.ready .hero{animation-duration:.45s}
+body.ready .topbar,nav{animation-duration:.4s}
+.day{transition:background .18s,color .18s,transform .18s var(--glide)}
+.day.work{box-shadow:none}
+nav button{transition:background .22s,color .22s,transform .22s var(--glide)}
+.btn,.arrow,.seg button,.swatch,.toggle{transition:transform .22s var(--glide),background .2s,color .2s,opacity .15s}
+.tile,.hstat{transition:transform .22s var(--glide),background .2s}
+.bar i{transition:transform .45s var(--glide)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
@@ -931,7 +974,7 @@ function setNum(id,val){
   const to=Number.isFinite(val)?Math.round(val):0, from=el._v||0; el._v=to;
   if(!motionOn()||from===to||document.hidden){el.textContent=fmt(to);return}
   cancelAnimationFrame(el._raf);
-  const t0=performance.now(), dur=Math.min(950,520+Math.abs(to-from)*.18);
+  const t0=performance.now(), dur=Math.min(420,240+Math.abs(to-from)*.08);
   const step=t=>{const k=Math.min((t-t0)/dur,1), e=1-Math.pow(1-k,3);
     el.textContent=fmt(from+(to-from)*e);
     if(k<1)el._raf=requestAnimationFrame(step)};
@@ -1014,10 +1057,21 @@ try{
     window.__safiStripped=true;
   }
 }catch(e){}
-const save=(source='local')=>{
+/* الحفظ متجمع: الكتابة والمزامنة ما يحصلوش مع كل ضغطة زر،
+   وبيتفرغ فورًا عند قفل/إخفاء الأبلكيشن عشان مفيش بيانات تضيع. */
+let _saveTimer=null,_saveSource='local';
+function flushSave(){
+  if(_saveTimer){clearTimeout(_saveTimer);_saveTimer=null}
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-  window.dispatchEvent(new CustomEvent('safi:state-saved',{detail:{source}}));
+  window.dispatchEvent(new CustomEvent('safi:state-saved',{detail:{source:_saveSource}}));
+}
+const save=(source='local')=>{
+  _saveSource=source;
+  if(source==='remote'){flushSave();return}
+  clearTimeout(_saveTimer); _saveTimer=setTimeout(flushSave,250);
 };
+addEventListener('pagehide',()=>{if(_saveTimer)flushSave()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&_saveTimer)flushSave()});
 const num=id=>{const v=parseFloat($(id).value);return Number.isFinite(v)&&v>0?v:0};
 
 /* Nav */
@@ -1059,16 +1113,20 @@ addEventListener('touchstart',e=>{
   if(e.target.closest('input,nav,button,#authGate')){tx=null;return}
   tx=e.touches[0].clientX; ty=e.touches[0].clientY; dragging=false;
 },{passive:true});
+let _dragRaf=null,_dragDx=0;
 addEventListener('touchmove',e=>{
   if(tx===null||!motionOn())return;
   const dx=e.touches[0].clientX-tx, dy=e.touches[0].clientY-ty;
   if(!dragging&&(Math.abs(dx)<14||Math.abs(dx)<Math.abs(dy)*1.4))return;
-  dragging=true;
-  const pg=activePage(); if(!pg)return;
-  pg.classList.add('dragging'); pg.classList.remove('snapback');
-  const pull=Math.max(-70,Math.min(70,dx*.3));
-  pg.style.transform=`translateX(${pull}px)`;
-  pg.style.opacity=String(1-Math.abs(pull)*.0012);
+  dragging=true; _dragDx=dx;
+  if(_dragRaf)return;
+  _dragRaf=requestAnimationFrame(()=>{_dragRaf=null;
+    const pg=activePage(); if(!pg||!dragging)return;
+    pg.classList.add('dragging'); pg.classList.remove('snapback');
+    const pull=Math.max(-70,Math.min(70,_dragDx*.3));
+    pg.style.transform=`translateX(${pull}px)`;
+    pg.style.opacity=String(1-Math.abs(pull)*.0012);
+  });
 },{passive:true});
 addEventListener('touchend',e=>{
   if(tx===null)return;
@@ -1142,7 +1200,7 @@ $('debtList').addEventListener('input',e=>{
   const i=e.target.dataset.i,f=e.target.dataset.f;
   if(i==null)return;
   S.debts[i][f]=f==='amt'?Math.max(parseFloat(e.target.value)||0,0):e.target.value;
-  save(); calc();
+  save(); calcSoon();
 });
 $('debtList').addEventListener('click',e=>{
   const i=e.target.dataset.del;
@@ -1155,9 +1213,11 @@ $('addDebt').onclick=()=>{S.debts.push({name:'',amt:0});save();renderDebts();
   const last=document.querySelector('.debt:last-child .name'); if(last)last.focus();};
 
 /* Inputs */
+let _calcRaf=null;
+function calcSoon(){if(_calcRaf)return;_calcRaf=requestAnimationFrame(()=>{_calcRaf=null;calc()})}
 ['income','fuel','food','km','other'].forEach(id=>{
   $(id).value=S[id]||'';
-  $(id).addEventListener('input',()=>{S[id]=$(id).value;S.inputDay=todayKey();save();calc()});
+  $(id).addEventListener('input',()=>{S[id]=$(id).value;S.inputDay=todayKey();save();calcSoon()});
 });
 /* سجل اليوم: الدخل يتحفظ الأول من صفحة التقويم والدخل،
    والمصاريف تنضاف لليوم نفسه بعدين من صفحة المصاريف. */
@@ -1277,9 +1337,9 @@ function renderOilAlert(){
   const ar=lang()!=='en', rem=oilRemaining();
   box.classList.remove('warn','over');
   if(rem==null){txt.textContent=ar?'حط سعر غيار الزيت ويمشي بيه كام كيلو عشان أحسب الاحتياطي وأنبهك قبل الغيار':'Enter oil change price and how many km it lasts';}
-  else if(rem>100){txt.innerHTML=ar?`باقي عليك <b class="num">${fmt(rem)}</b> كيلو على تغيير الزيت`:`<b class="num">${fmt(rem)}</b> km left before oil change`;}
-  else if(rem>0){box.classList.add('warn');txt.innerHTML=ar?`⚠️ قرب وقت تغيير الزيت: باقي عليك <b class="num">${fmt(rem)}</b> كيلو بس`:`⚠️ Oil change soon: only <b class="num">${fmt(rem)}</b> km left`;}
-  else{box.classList.add('over');txt.innerHTML=ar?`⚠️ عديت ميعاد تغيير الزيت بـ <b class="num">${fmt(Math.abs(rem))}</b> كيلو`:`⚠️ Oil change overdue by <b class="num">${fmt(Math.abs(rem))}</b> km`;}
+  else if(rem>100){setHtml(txt,ar?`باقي عليك <b class="num">${fmt(rem)}</b> كيلو على تغيير الزيت`:`<b class="num">${fmt(rem)}</b> km left before oil change`);}
+  else if(rem>0){box.classList.add('warn');setHtml(txt,ar?`⚠️ قرب وقت تغيير الزيت: باقي عليك <b class="num">${fmt(rem)}</b> كيلو بس`:`⚠️ Oil change soon: only <b class="num">${fmt(rem)}</b> km left`);}
+  else{box.classList.add('over');setHtml(txt,ar?`⚠️ عديت ميعاد تغيير الزيت بـ <b class="num">${fmt(Math.abs(rem))}</b> كيلو`:`⚠️ Oil change overdue by <b class="num">${fmt(Math.abs(rem))}</b> km`);}
   const nb=$('oilNotifyBtn');
   if(nb){
     if(!('Notification' in window))nb.style.display='none';
@@ -1310,7 +1370,7 @@ function maybeNotifyOil(rem){
   $(id).addEventListener('input',()=>{
     const v=parseFloat($(id).value);
     S.settings[id]=(Number.isFinite(v)&&v>=0)?Math.round(v*100)/100:0;
-    save(); calc();
+    save(); calcSoon();
   });
 });
 $('oilNotifyBtn').addEventListener('click',async()=>{
@@ -1353,9 +1413,12 @@ function renderWorkReminder(){
   }
   checkWorkReminder();
 }
+let _lastWorkCheck='';
 function checkWorkReminder(){
   const st=S.settings||{};
   if(!st.workTime)return;
+  const _min=new Date();const _mk=_min.getHours()+':'+_min.getMinutes();
+  if(_mk===_lastWorkCheck)return; _lastWorkCheck=_mk;
   const tk=todayKey();
   if(S.days[tk]==='off')return;
   const nowD=new Date();
@@ -1378,13 +1441,13 @@ function checkWorkReminder(){
 }
 $('workTime').addEventListener('change',()=>{
   S.settings.workTime=$('workTime').value||'';
-  S.settings.workNotifyKey='';
+  S.settings.workNotifyKey=''; _lastWorkCheck='';
   save(); renderWorkReminder();
 });
 $('workNotifyBtn').addEventListener('click',async()=>{
   if(!('Notification' in window))return;
   try{await Notification.requestPermission()}catch(e){}
-  S.settings.workNotifyKey=''; S.settings.oilNotifyKey='';
+  S.settings.workNotifyKey=''; S.settings.oilNotifyKey=''; _lastWorkCheck='';
   save(); renderWorkReminder(); renderOilAlert();
 });
 setInterval(()=>{checkWorkReminder()},30000);
@@ -1422,7 +1485,7 @@ function renderWeek(netTarget){
       <span class="io num">${io}</span>
       <span class="net num">${netTxt}</span></div>`;
   }).join('');
-  $('weekDays').innerHTML=rows;
+  if($('weekDays')._html!==rows){$('weekDays')._html=rows;$('weekDays').innerHTML=rows}
   const f=dates[0],l=dates[6];
   $('weekRange').textContent=`${f.getDate()} ${MONTHS[lang()][f.getMonth()]} – ${l.getDate()} ${MONTHS[lang()][l.getMonth()]} ${l.getFullYear()}`;
   setNum('wNet',wNet); setNum('wIncome',wIncome); setNum('wExp',wExp);
@@ -1431,6 +1494,7 @@ function renderWeek(netTarget){
   d.textContent=goal?`${diff>=0?'+':'−'}${fmt(Math.abs(diff))} ${lang()==='en'?'EGP vs week goal':'جنيه عن هدف الأسبوع'}`:'';
   d.className='diff num '+(diff>=0?'good':'bad');
 }
+function setHtml(el,html){if(el._html!==html){el._html=html;el.innerHTML=html}}
 function renderSaveStatus(){
   const e=todayEntry(), ar=lang()!=='en', btn=$('saveIncome');
   if(e){
@@ -1438,9 +1502,9 @@ function renderSaveStatus(){
     const changed=entered!==null&&Math.abs(entered-(+e.income||0))>0.004;
     btn.dataset.mode=changed?'save-edit':'edit';
     btn.textContent=changed?(ar?'حفظ التعديل':'Save edit'):(ar?'تعديل الدخل':'Edit income');
-    $('incomeStatus').innerHTML=changed
+    setHtml($('incomeStatus'),changed
       ?`${ar?'الدخل المحفوظ':'Saved income'}: <b class="num">${fmt(e.income)} ${I18N[lang()].egp}</b> · ${ar?'دوس حفظ التعديل عشان الرقم الجديد يتسجل':'tap Save edit to record the new amount'}`
-      :`${ar?'دخل النهاردة محفوظ':'Today income saved'}: <b class="num">${fmt(e.income)} ${I18N[lang()].egp}</b> · ${ar?'تقدر تعدله لو غلط':'you can edit it if it is wrong'}`;
+      :`${ar?'دخل النهاردة محفوظ':'Today income saved'}: <b class="num">${fmt(e.income)} ${I18N[lang()].egp}</b> · ${ar?'تقدر تعدله لو غلط':'you can edit it if it is wrong'}`);
   }else{
     btn.dataset.mode='save';
     btn.textContent=ar?'حفظ الدخل':'Save income';
@@ -1451,9 +1515,9 @@ function renderSaveStatus(){
   expBtn.textContent=savedExp
     ?(expChanged?(ar?'حفظ التعديل':'Save edit'):(ar?'تعديل المصاريف':'Edit expenses'))
     :(ar?'إضافة مصاريف اليوم':'Add today expenses');
-  $('expStatus').innerHTML=savedExp
+  setHtml($('expStatus'),savedExp
     ?`${ar?'مصاريف النهاردة محفوظة':'Today expenses saved'}: <b class="num">${fmt(entryExp(e))} ${I18N[lang()].egp}</b> · ${ar?'الصافي':'net'} <b class="num">${fmt((+e.income||0)-entryExp(e))} ${I18N[lang()].egp}</b> · ${expChanged?(ar?'دوس حفظ التعديل عشان الأرقام الجديدة تتسجل':'tap Save edit to record the new amounts'):(ar?'تقدر تعدلها لو غلط':'you can edit them if they are wrong')}`
-    :(ar?'المصاريف لسه ما اتضافتش لليوم':'Expenses not added to today yet');
+    :(ar?'المصاريف لسه ما اتضافتش لليوم':'Expenses not added to today yet'));
 }
 
 function calc(){
@@ -1603,43 +1667,7 @@ window.SafiApp={
     if(splash&&!splash.classList.contains('done')){splash.classList.add('done');
       setTimeout(()=>splash.remove(),650)}};
   if(splash)splash.addEventListener('pointerdown',finish);
-  setTimeout(finish, motionOn()?1600:120);
-
-  /* Hero: توهج يتبع اللمس + ميل خفيف */
-  const hero=$('hero'); let raf=null;
-  if(hero&&motionOn()){
-    hero.addEventListener('pointermove',e=>{
-      if(raf)return;
-      raf=requestAnimationFrame(()=>{raf=null;
-        const r=hero.getBoundingClientRect();
-        const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
-        hero.style.setProperty('--mx',(x*100)+'%');
-        hero.style.setProperty('--my',(y*100)+'%');
-        hero.style.transform=`perspective(900px) rotateX(${(0.5-y)*1.1}deg) rotateY(${(x-0.5)*1.1}deg)`;
-      });
-    },{passive:true});
-    const reset=()=>{hero.style.transform=''};
-    hero.addEventListener('pointerleave',reset);
-    hero.addEventListener('pointerup',()=>setTimeout(reset,180));
-  }
-
-  /* ميل ثلاثي خفيف للبلاطات عند اللمس */
-  if(motionOn())document.querySelectorAll('.tile,.hstat').forEach(el=>{
-    let raf2=null;
-    el.addEventListener('pointermove',e=>{
-      if(raf2)return;
-      raf2=requestAnimationFrame(()=>{raf2=null;
-        const r=el.getBoundingClientRect();
-        const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
-        el.classList.add('tilting');
-        el.style.transform=`perspective(700px) rotateX(${(0.5-y)*1.8}deg) rotateY(${(x-0.5)*1.8}deg)`;
-      });
-    },{passive:true});
-    const flat=()=>{el.classList.remove('tilting');el.style.transform=''};
-    el.addEventListener('pointerleave',flat);
-    el.addEventListener('pointerup',()=>setTimeout(flat,140));
-    el.addEventListener('pointercancel',flat);
-  });
+  setTimeout(finish, motionOn()?1100:120);
 
   /* Ripple على الأزرار */
   document.addEventListener('pointerdown',e=>{
@@ -1657,12 +1685,12 @@ window.SafiApp={
   if(saveBtn)saveBtn.addEventListener('click',()=>{
     if(!motionOn()||saveBtn.dataset.mode==='edit')return;
     const r=saveBtn.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
-    for(let i=0;i<14;i++){
+    for(let i=0;i<8;i++){
       const d=document.createElement('span'); d.className='burst-dot';
       d.style.left=cx+'px'; d.style.top=cy+'px';
       if(i%3===0)d.style.background='#2fbf8f';
       document.body.appendChild(d);
-      const a=(i/14)*Math.PI*2, dist=54+Math.random()*46;
+      const a=(i/8)*Math.PI*2, dist=54+Math.random()*46;
       d.animate([
         {transform:'translate(-50%,-50%) scale(1)',opacity:1},
         {transform:`translate(${Math.cos(a)*dist-3}px,${Math.sin(a)*dist-26}px) scale(.2)`,opacity:0}
@@ -2222,14 +2250,16 @@ addEventListener('pagehide',()=>{
 els.setup.hidden=configured;
 setMode('in');setBusy(!configured);renderText();
 if(!configured)setStatus('setup');
-initFirebase();
+/* تحميل Firebase بعد ما الواجهة تستقر، مش مع أول رسم */
+if('requestIdleCallback' in window)requestIdleCallback(()=>initFirebase(),{timeout:2500});
+else setTimeout(initFirebase,900);
 })();
 </script>
 
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.4.9';
+const APP_VERSION='1.5.0';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};
