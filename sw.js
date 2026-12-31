@@ -1,7 +1,7 @@
 /* حاسبة صافي اليوم — Service Worker
    عند إصدار نسخة جديدة: غيّر VERSION هنا، وAPP_VERSION في
    shift-net-calculator.html، وversion في version.json (نفس الرقم في التلاتة). */
-const VERSION = '1.0.1';
+const VERSION = '1.0.2';
 const CACHE = 'shift-net-v' + VERSION;
 const CORE = [
   './shift-net-calculator.html',
@@ -77,6 +77,18 @@ self.addEventListener('fetch', event => {
         })
         .catch(() => cached);
       return cached || network;
+    })
+  );
+});
+
+/* الضغط على إشعار التحديث يفتح الأبلكيشن، وفحص التحديث عند الدخول
+   هيعرض شاشة التحديث لو النسخة الأحدث لسه موجودة. */
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+      for (const c of list) { if ('focus' in c) return c.focus(); }
+      if (clients.openWindow) return clients.openWindow('./shift-net-calculator.html');
     })
   );
 });

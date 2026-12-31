@@ -2230,7 +2230,7 @@ nav{left:0!important;right:0!important;width:100%!important;max-width:none!impor
   box-shadow:0 10px 24px -10px var(--shadow)}
 .hero .eye-btn svg{width:21px;height:21px}
 
-/* ── NETORA v1.0.1 — تفاصيل اليوم من الملخص ── */
+/* ── NETORA v1.0.2 — تفاصيل اليوم من الملخص ── */
 .wday{width:100%;appearance:none;-webkit-appearance:none;background:transparent;color:inherit;
   font:inherit;text-align:start;border-inline:0;border-bottom:0;cursor:pointer;
   grid-template-columns:minmax(0,1fr) auto auto 16px;border-radius:14px;
@@ -2284,6 +2284,46 @@ html[dir="rtl"] .wday .chev{transform:scaleX(-1)}
 @media (max-width:360px){.day-detail-card{padding:19px 17px}.day-detail-net .v{font-size:37px}
   .wday{gap:7px}.wday .io{font-size:11.5px}.wday .net{min-width:64px}}
 
+
+/* ── NETORA v1.0.2 — سداد كل دين لوحده + شاشة تحديث ── */
+.debt-summary{border:1px solid var(--line);background:var(--card2);border-radius:24px;padding:16px 18px;margin-bottom:16px}
+.debt-summary .ds-line{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:800}
+.debt-summary .ds-paid{color:var(--accent)}
+.debt-summary .ds-total{color:var(--muted);font-weight:700}
+.debt-summary .bar{margin:12px 0 2px}
+.debt-wrap{margin-bottom:14px}
+.debt-wrap .debt{margin-bottom:8px}
+.debt-pay{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.debt-pay .dp-paid{color:var(--accent);font-weight:800;font-size:13.5px;white-space:nowrap}
+.debt-pay .dp-left{color:var(--muted);font-weight:700;font-size:13.5px;white-space:nowrap}
+.debt-pay .dp-bar{flex:1 1 90px;min-width:70px;height:8px;background:var(--card2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.debt-pay .dp-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--accent));border-radius:99px;transition:width .45s var(--glide)}
+.debt-pay .dp-btn{flex:none;border:0;background:var(--btn-bg);color:var(--btn-ink);font-weight:800;
+  border-radius:99px;padding:9px 18px;cursor:pointer;font-size:13.5px}
+.debt-pay .dp-btn:active{transform:scale(.96)}
+.pay-panel{display:none;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;
+  border:1px solid var(--line);background:var(--card2);border-radius:20px;padding:12px}
+.pay-panel.open{display:flex}
+.pay-panel input{flex:1 1 110px;min-width:0;border:1px solid var(--line);background:var(--input);
+  border-radius:14px;padding:12px 14px;outline:none;font-size:16px;font-weight:700}
+.pay-panel input:focus{border-color:var(--accent)}
+.pay-panel button{flex:none;border:0;border-radius:99px;padding:11px 16px;font-weight:800;cursor:pointer;font-size:13.5px}
+.pay-panel .pp-add{background:var(--btn-bg);color:var(--btn-ink)}
+.pay-panel .pp-set{background:var(--accent-soft);color:var(--accent)}
+.pay-panel .pp-zero{background:transparent;color:var(--bad);border:1px solid var(--line)}
+#updateGate{position:fixed;inset:0;z-index:96;display:grid;place-items:end center;padding:18px;
+  background:rgba(3,10,7,.72);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s var(--glide),visibility .3s}
+#updateGate.open{opacity:1;visibility:visible;pointer-events:auto}
+.update-card{width:min(460px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line);
+  border-radius:32px;box-shadow:0 34px 76px -34px rgba(0,0,0,.72);padding:28px 24px calc(24px + env(safe-area-inset-bottom));
+  text-align:center;transform:translateY(24px);transition:transform .42s var(--glide)}
+#updateGate.open .update-card{transform:none}
+.update-kicker{font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.05em}
+.update-title{font-size:26px;font-weight:800;margin:8px 0 6px}
+.update-ver{font-size:44px;font-weight:800;color:var(--accent);line-height:1.1}
+.update-sub{color:var(--muted);font-size:14px;margin:8px 0 20px}
+.update-card .btn{margin-top:10px}
+@media (min-width:640px){#updateGate{place-items:center}}
 </style>
 </head>
 <body class="on-cal">
@@ -2396,6 +2436,11 @@ html[dir="rtl"] .wday .chev{transform:scaleX(-1)}
     <section class="page" data-page="debts">
       <div class="page-head"><span class="idx">03</span><h2 data-i18n="debts">الديون</h2><span class="rule"></span></div>
       <div class="card">
+        <div class="debt-summary" id="debtSummary">
+          <div class="ds-line"><span class="ds-paid"><span data-i18n="paid">اتسدد</span> <span class="num" id="dsPaid">0</span></span>
+          <span class="ds-total"><span data-i18n="fromTotal">من</span> <span class="num" id="dsTotal">0</span> <span data-i18n="egp">جنيه</span></span></div>
+          <div class="bar"><i id="dsBar"></i></div>
+        </div>
         <div id="debtList"></div>
         <button class="btn ghost" id="addDebt" data-i18n="addDebt">+ دين</button>
         <div class="row" style="margin-top:24px"><span class="k" data-i18n="total">الإجمالي</span>
@@ -2481,7 +2526,7 @@ html[dir="rtl"] .wday .chev{transform:scaleX(-1)}
           <input id="workTime" type="time" style="font:inherit;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit"></div>
         <button class="btn ghost" id="workNotifyBtn">فعّل التنبيهات</button>
         <div class="upd-msg" id="workNotifyMsg" role="status"></div>
-        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.0.1</span></div>
+        <div class="set-row"><span class="k" data-i18n="version">النسخة</span><span class="k num" id="appVersion">1.0.2</span></div>
         <button class="btn ghost" id="checkUpdate" data-i18n="checkUpdate">فحص التحديث</button>
         <div class="upd-msg" id="updateMsg" role="status"></div>
         <button class="btn danger" id="resetData" data-i18n="reset">تصفير البيانات</button>
@@ -2492,6 +2537,16 @@ html[dir="rtl"] .wday .chev{transform:scaleX(-1)}
 </div>
 
 
+<div id="updateGate" role="dialog" aria-modal="true" aria-labelledby="updateTitle" aria-hidden="true">
+  <div class="update-card">
+    <div class="update-kicker">NETORA</div>
+    <div class="update-title" id="updateTitle">فيه تحديث جديد</div>
+    <div class="update-ver num" id="updateVer">—</div>
+    <div class="update-sub" id="updateSub">نسخة أحدث جاهزة، حدّث عشان توصلك آخر التعديلات.</div>
+    <button class="btn" id="updateNow">حدّث دلوقتي</button>
+    <button class="btn ghost" id="updateLater">بعدين</button>
+  </div>
+</div>
 <div id="authGate" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-hidden="true">
   <div class="auth-card">
     <div class="auth-head">
@@ -2596,10 +2651,11 @@ function normalizeState(raw){
   const base={debts:[],days:{},saved:{},entries:{},income:'',fuel:'',food:'',km:'',other:'',inputDay:'',
     settings:{theme:'dark',skin:'iron',ironV180:true,accent:'green',motion:true,lang:'ar',hideBalance:false,oilPrice:240,oilKm:750,oilBaseKm:0,oilNotifyKey:'',workTime:'',workNotifyKey:''}};
   if(!raw||typeof raw!=='object'||Array.isArray(raw))return base;
-  if(Array.isArray(raw.debts))base.debts=raw.debts.slice(0,200).map(d=>({
-    name:String((d&&d.name)||'').slice(0,120),
-    amt:Number.isFinite(+((d&&d.amt))) ? Math.min(Math.max(+(d.amt),0),1e12) : 0
-  }));
+  if(Array.isArray(raw.debts))base.debts=raw.debts.slice(0,200).map(d=>{
+    const amt=Number.isFinite(+((d&&d.amt))) ? Math.min(Math.max(+(d.amt),0),1e12) : 0;
+    const paid=Number.isFinite(+((d&&d.paid))) ? Math.min(Math.max(+(d.paid),0),amt) : 0;
+    return {name:String((d&&d.name)||'').slice(0,120),amt,paid};
+  });
   if(raw.days&&typeof raw.days==='object'&&!Array.isArray(raw.days)){
     Object.entries(raw.days).slice(0,5000).forEach(([k,v])=>{
       if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&(v==='work'||v==='off'))base.days[k]=v;
@@ -2722,7 +2778,7 @@ $('nav').addEventListener('click',e=>{
 let tx=null,ty=null,dragging=false;
 const activePage=()=>document.querySelector('.page.active');
 addEventListener('touchstart',e=>{
-  if(e.target.closest('input,nav,button,#authGate,#dayDetail')){tx=null;return}
+  if(e.target.closest('input,nav,button,#authGate,#dayDetail,#updateGate')){tx=null;return}
   tx=e.touches[0].clientX; ty=e.touches[0].clientY; dragging=false;
 },{passive:true});
 let _dragRaf=null,_dragDx=0;
@@ -2749,7 +2805,7 @@ addEventListener('touchend',e=>{
     if(Math.abs(dx)>70){pg.style.transform='';pg.style.opacity='';go(cur+(dx>0?1:-1));dragging=false;return}
     pg.classList.add('snapback'); pg.style.transform=''; pg.style.opacity='';
     setTimeout(()=>pg.classList.remove('snapback'),580);
-  }else if(Math.abs(dx)>70&&!e.target.closest('input,nav,#authGate,#dayDetail')) go(cur+(dx>0?1:-1));
+  }else if(Math.abs(dx)>70&&!e.target.closest('input,nav,#authGate,#dayDetail,#updateGate')) go(cur+(dx>0?1:-1));
   dragging=false;
 },{passive:true});
 
@@ -2802,27 +2858,60 @@ $('prevM').onclick=()=>{view.setMonth(view.getMonth()-1);renderCal();slideGrid('
 $('nextM').onclick=()=>{view.setMonth(view.getMonth()+1);renderCal();slideGrid('slide-f')};
 
 /* Debts */
+const debtPaid=d=>Math.min(Math.max(+((d&&d.paid))||0,0),Math.max(+((d&&d.amt))||0,0));
+function renderDebtSummary(){
+  const total=S.debts.reduce((a,d)=>a+Math.max(+d.amt||0,0),0);
+  const paid=S.debts.reduce((a,d)=>a+debtPaid(d),0);
+  if($('dsPaid'))$('dsPaid').textContent=fmt(paid);
+  if($('dsTotal'))$('dsTotal').textContent=fmt(total);
+  if($('dsBar'))$('dsBar').style.transform=`scaleX(${total?Math.max(0,Math.min(paid/total,1)):0})`;
+}
 function renderDebts(){
-  $('debtList').innerHTML=S.debts.length?S.debts.map((d,i)=>
-   `<div class="debt"><input class="name" data-i="${i}" data-f="name" placeholder="${lang()==='en'?'Name':'الاسم'}" value="${(d.name||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}">
+  const en=lang()==='en';
+  $('debtList').innerHTML=S.debts.length?S.debts.map((d,i)=>{
+   const amt=Math.max(+d.amt||0,0),paid=debtPaid(d),left=Math.max(amt-paid,0);
+   const pct=amt?Math.round(paid/amt*100):0;
+   return `<div class="debt-wrap"><div class="debt"><input class="name" data-i="${i}" data-f="name" placeholder="${en?'Name':'الاسم'}" value="${(d.name||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}">
     <input class="amt num" data-i="${i}" data-f="amt" type="number" inputmode="decimal" placeholder="0" value="${d.amt||''}">
-    <button class="del" data-del="${i}" aria-label="حذف">×</button></div>`).join('')
-   :`<div class="empty">${lang()==='en'?'No debts':'مفيش ديون'}</div>`;
+    <button class="del" data-del="${i}" aria-label="حذف">×</button></div>
+    <div class="debt-pay"><span class="dp-paid">${en?'Paid':'اتسدد'} <span class="num">${fmt(paid)}</span></span>
+    <span class="dp-left">${en?'Left':'فاضل'} <span class="num">${fmt(left)}</span></span>
+    <span class="dp-bar"><i style="width:${pct}%"></i></span>
+    <button class="dp-btn" data-pay="${i}">${en?'Pay part':'سدد جزء'}</button></div>
+    <div class="pay-panel" id="payPanel${i}">
+      <input class="num" id="payAmt${i}" type="number" inputmode="decimal" min="0" placeholder="${en?'Amount':'المبلغ'}">
+      <button class="pp-add" data-payadd="${i}">${en?'Add':'أضف'}</button>
+      <button class="pp-set" data-payset="${i}">${en?'Set paid':'تعديل المدفوع'}</button>
+      <button class="pp-zero" data-payzero="${i}">${en?'Reset':'تصفير'}</button>
+    </div></div>`}).join('')
+   :`<div class="empty">${en?'No debts':'مفيش ديون'}</div>`;
+  renderDebtSummary();
 }
 $('debtList').addEventListener('input',e=>{
   const i=e.target.dataset.i,f=e.target.dataset.f;
   if(i==null)return;
   S.debts[i][f]=f==='amt'?Math.max(parseFloat(e.target.value)||0,0):e.target.value;
-  save(); calcSoon();
+  if(f==='amt')S.debts[i].paid=debtPaid(S.debts[i]);
+  save(); calcSoon(); renderDebtSummary();
 });
 $('debtList').addEventListener('click',e=>{
+  const ds=e.target.dataset;
+  if(ds.pay!=null){const p=$('payPanel'+ds.pay);if(p){p.classList.toggle('open');
+    const inp=$('payAmt'+ds.pay);if(inp&&p.classList.contains('open'))inp.focus()}return}
+  const payOp=(idx,fn)=>{const d=S.debts[idx];if(!d)return;
+    const v=Math.max(parseFloat(($('payAmt'+idx)||{}).value)||0,0);
+    d.paid=Math.min(Math.max(fn(debtPaid(d),v),0),Math.max(+d.amt||0,0));
+    save(); renderDebts(); calc();};
+  if(ds.payadd!=null){payOp(+ds.payadd,(p,v)=>p+v);return}
+  if(ds.payset!=null){payOp(+ds.payset,(p,v)=>v);return}
+  if(ds.payzero!=null){payOp(+ds.payzero,()=>0);return}
   const i=e.target.dataset.del;
   if(i==null)return;
   const row=e.target.closest('.debt');
   const done=()=>{S.debts.splice(i,1); save(); renderDebts(); calc()};
   if(row&&motionOn()){row.classList.add('leaving'); setTimeout(done,210)} else done();
 });
-$('addDebt').onclick=()=>{S.debts.push({name:'',amt:0});save();renderDebts();
+$('addDebt').onclick=()=>{S.debts.push({name:'',amt:0,paid:0});save();renderDebts();
   const last=document.querySelector('.debt:last-child .name'); if(last)last.focus();};
 
 /* Inputs */
@@ -3295,6 +3384,7 @@ function calc(){
   setNum('oil',oil());
   setNum('expTotal',expenses());
   setNum('debtTotal',debt);
+  renderDebtSummary();
   setNum('gDebt',debt);
   setNum('gSaved',savedTotal);
   setNum('gLeft',left);
@@ -4049,7 +4139,7 @@ else setTimeout(initFirebase,900);
 <script>
 /* PWA + online update — عند إصدار نسخة جديدة غيّر APP_VERSION هنا،
    وVERSION في sw.js، وversion في version.json (نفس الرقم في التلاتة). */
-const APP_VERSION='1.0.1';
+const APP_VERSION='1.0.2';
 document.getElementById('appVersion').textContent=APP_VERSION;
 var vc=document.getElementById('verChip'); if(vc)vc.textContent='v'+APP_VERSION;
 const updMsg=(ar,en)=>{document.getElementById('updateMsg').textContent=(typeof lang==='function'&&lang()==='en')?en:ar};
@@ -4062,10 +4152,79 @@ if('serviceWorker' in navigator&&window.isSecureContext){
   });
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('sw.js')
-      .then(reg=>{swReg=reg;setTimeout(()=>checkForUpdate(false),1500)})
-      .catch(()=>{});
+      .then(reg=>{swReg=reg;setTimeout(()=>checkAfterEntry(),1500)})
+      .catch(()=>{setTimeout(()=>checkAfterEntry(),800)});
   });
 }
+/* شاشة التحديث: تظهر أول ما المستخدم يدخل (بعد الدخول/الضيف) لو فيه نسخة أحدث */
+let pendingRemote=null,entryCheckDone=false;
+function entryReady(){
+  if(document.documentElement.classList.contains('login-first'))return false;
+  const g=document.getElementById('authGate');
+  if(g&&g.classList.contains('open'))return false;
+  return true;
+}
+function showUpdateGate(remote){
+  pendingRemote=remote;
+  const en=(typeof lang==='function'&&lang()==='en');
+  document.getElementById('updateTitle').textContent=en?'A new update is available':'فيه تحديث جديد';
+  document.getElementById('updateVer').textContent=remote;
+  document.getElementById('updateSub').textContent=en
+    ?('You are on '+APP_VERSION+'. Update now to get the latest changes.')
+    :('انت على نسخة '+APP_VERSION+'، حدّث دلوقتي عشان توصلك آخر التعديلات.');
+  document.getElementById('updateNow').textContent=en?'Update now':'حدّث دلوقتي';
+  document.getElementById('updateLater').textContent=en?'Later':'بعدين';
+  const gate=document.getElementById('updateGate');
+  gate.classList.add('open');gate.setAttribute('aria-hidden','false');
+}
+function hideUpdateGate(){
+  const gate=document.getElementById('updateGate');
+  gate.classList.remove('open');gate.setAttribute('aria-hidden','true');
+}
+document.getElementById('updateLater').addEventListener('click',()=>{
+  if(pendingRemote)try{sessionStorage.setItem('upd-later',pendingRemote)}catch(e){}
+  hideUpdateGate();
+});
+document.getElementById('updateNow').addEventListener('click',async()=>{
+  const remote=pendingRemote;hideUpdateGate();
+  if(remote)await applyUpdate(remote);
+});
+/* إشعار نظام محلي عند اكتشاف نسخة أحدث — مرة واحدة لكل نسخة.
+   ملحوظة: ده إشعار محلي من الأبلكيشن وهو شغال/في الخلفية؛ الإشعار
+   والتليفون مقفول والأبلكيشن مغلق تمامًا محتاج FCM + خادم إرسال. */
+function notifyUpdateOnce(remote){
+  try{
+    if(localStorage.getItem('upd-notified')===remote)return;
+    if(typeof showAppNotification!=='function')return;
+    const en=(typeof lang==='function'&&lang()==='en');
+    const ok=showAppNotification(
+      en?'A new NETORA update is available':'فيه تحديث جديد لـNETORA',
+      en?('Version '+remote+' is ready. Tap to update.'):('نسخة '+remote+' جاهزة، دوس عشان تحدّث.'),
+      'netora-update');
+    if(ok)localStorage.setItem('upd-notified',remote);
+  }catch(e){}
+}
+/* طلب إذن الإشعارات مرة واحدة بعد الدخول، مش قبل تسجيل الدخول */
+async function maybeAskNotifyPermission(){
+  try{
+    if(localStorage.getItem('upd-notify-asked'))return;
+    if(typeof notifySupported!=='function'||!notifySupported())return;
+    if(notifyPermission()!=='default')return;
+    localStorage.setItem('upd-notify-asked','1');
+    await requestNotifyPermission();
+  }catch(e){}
+}
+async function checkAfterEntry(){
+  if(entryCheckDone)return;
+  if(!entryReady()){setTimeout(checkAfterEntry,900);return}
+  entryCheckDone=true;
+  await checkForUpdate(false);
+  /* لو مفيش تحديث معروض، اطلب إذن الإشعارات بهدوء بعد الدخول */
+  if(!document.getElementById('updateGate').classList.contains('open'))
+    setTimeout(maybeAskNotifyPermission,2500);
+}
+if(!('serviceWorker' in navigator&&window.isSecureContext))
+  window.addEventListener('load',()=>setTimeout(checkAfterEntry,1200));
 async function applyUpdate(remote){
   updateArmed=true;
   updMsg('في نسخة جديدة '+remote+'، بيتم التحديث…','New version '+remote+', updating…');
@@ -4089,10 +4248,11 @@ async function checkForUpdate(manual){
     const res=await fetch('version.json?t='+Date.now(),{cache:'no-store'});
     if(!res.ok)throw new Error('http '+res.status);
     const remote=(await res.json()).version;
-    if(cmpVer(remote,APP_VERSION)!==0){
-      if(sessionStorage.getItem('upd-tried')===remote&&!manual)return; // منع لفة إعادة تحميل
-      sessionStorage.setItem('upd-tried',remote);
-      await applyUpdate(remote);
+    if(cmpVer(remote,APP_VERSION)>0){
+      notifyUpdateOnce(remote);
+      if(!manual&&sessionStorage.getItem('upd-later')===remote)return;
+      showUpdateGate(remote);
+      if(manual)updMsg('في نسخة جديدة '+remote,'New version '+remote);
     }else if(manual){
       if(swReg){try{await swReg.update()}catch(e){}}
       if(swReg&&swReg.waiting){await applyUpdate(remote)}
